@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img"
+     aria-label="Amadeus">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3a3e"/>
+      <stop offset="1" stop-color="#17171a"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#g)"/>
+  <!-- Zona luar: cincin yang menyelubungi -->
+  <ellipse cx="32" cy="34" rx="19" ry="16.5" fill="none"
+           stroke="#ffffff" stroke-opacity="0.55" stroke-width="4.5"/>
+  <!-- Zona dalam -->
+  <ellipse cx="32" cy="32.5" rx="9.5" ry="8" fill="#ffffff"/>
+</svg>

@@ -55,6 +55,10 @@ results/**/visualizations/
 # results/label_mapping/label_mapping_verified.md, and every per-class (CG/PZ)
 # result in the thesis rests on them. A reader must be able to check them.
 !results/label_mapping/*.png
+# Web app icons ARE versioned: webapp/public/index.html references them, so
+# the checked-out app is incomplete without them. They are interface assets,
+# not generated figures. 13.5 kB in total.
+!webapp/public/*.png
 results/**/eval_*_per_case_metrics.csv
 results/**/eval_*_summary.csv
 results/**/eval_*_summary.json

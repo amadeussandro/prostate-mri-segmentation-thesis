@@ -1,0 +1,11 @@
+# Berkas contoh berisi data pasien dari arsip penelitian.
+# Hanya dipakai untuk pengujian lokal dan TIDAK BOLEH ikut terpasang.
+public/demo/
+
+.claude/
+README.md
+
+# Rujukan desain dan berkas aset mentah, termasuk foto penulis yang
+# tidak jadi dipakai. Tidak ada yang dirujuk oleh halaman, sehingga
+# tidak perlu ikut terpasang.
+designidentity/

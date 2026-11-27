@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Amadeus &middot; Segmentasi Zona Prostat</title>
+    <meta
+      name="description"
+      content="Amadeus memetakan central gland dan peripheral zone pada MRI T2-weighted prostat menggunakan 2D U-Net, langsung di dalam peramban. Peraga skripsi Benedict Amadeus Sandro, Universitas Multimedia Nusantara."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <meta name="theme-color" content="#eceef1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Tiga berat: ExtraLight untuk teks biasa, Regular dan SemiBold
+     untuk judul. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600&display=swap"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- ================================================================== -->
+    <!-- Hero satu layar penuh                                              -->
+    <!-- ================================================================== -->
+    <header class="hero" id="hero">
+      <div class="hero-isi">
+        <h1 class="hero-nama">Study Prostate Cancer<br />Segmentation</h1>
+        <p class="hero-penulis">Benedict Amadeus Sandro</p>
+        <p class="hero-sub">
+          Segmentasi zona anatomi prostat pada MRI T2-weighted dengan 2D U-Net
+          dan rekonstruksi tiga dimensi
+        </p>
+        <p class="hero-sub hero-sub-kecil">
+          Program Studi Informatika &middot; Universitas Multimedia Nusantara
+        </p>
+
+        <div class="hero-aksi">
+          <button
+            class="tombol tombol-utama"
+            data-pergi="segmentasi"
+            type="button"
+          >
+            Mulai segmentasi
+          </button>
+          <button
+            class="tombol tombol-sunyi"
+            data-pergi="beranda"
+            type="button"
+          >
+            Lihat ikhtisar
+          </button>
+        </div>
+
+        <dl class="hero-angka">
+          <div>
+            <dt>Dice <em>central gland</em></dt>
+            <dd>0,862</dd>
+          </div>
+          <div>
+            <dt>Dice <em>peripheral zone</em></dt>
+            <dd>0,710</dd>
+          </div>
+          <div>
+            <dt>Dice makro</dt>
+            <dd>0,786</dd>
+          </div>
+          <div>
+            <dt>Kasus uji</dt>
+            <dd>19</dd>
+          </div>
+        </dl>
+      </div>
+
+      <button
+        class="hero-gulir"
+        id="hero-gulir"
+        type="button"
+        aria-label="Gulir ke aplikasi"
+      >
+        <span>Gulir</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="M10 4v11M10 15l-4.5-4.5M10 15l4.5-4.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    </header>
+
+    <div class="cangkang" id="aplikasi">
+      <!-- ================================================================ -->
+      <!-- Bilah sisi                                                       -->
+      <!-- ================================================================ -->
+      <aside class="sisi" id="sisi">
+        <div class="sisi-kaca">
+          <button
+            class="sisi-pasak"
+            id="sisi-pasak"
+            type="button"
+            aria-label="Kunci bilah sisi tetap terbuka"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M3 5h14M3 10h14M3 15h14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+
+          <div class="merek">
+            <div class="merek-teks">
+              <strong>Amadeus</strong>
+              <span>Segmentasi Zona Prostat</span>
+            </div>
+          </div>
+
+          <nav class="nav" aria-label="Bagian">
+            <button class="nav-butir aktif" data-seksi="beranda" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path
+                  d="M3 9l7-6 7 6v8a1 1 0 01-1 1h-4v-5H8v5H4a1 1 0 01-1-1z"
+                />
+              </svg>
+              <span>Beranda</span>
+            </button>
+            <button class="nav-butir" data-seksi="pelajari" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path
+                  d="M10 2a8 8 0 100 16 8 8 0 000-16zm0 3.2a1.1 1.1 0 110 2.2 1.1 1.1 0 010-2.2zM8.9 9h2.2v6H8.9z"
+                />
+              </svg>
+              <span>Pelajari</span>
+            </button>
+            <button class="nav-butir" data-seksi="segmentasi" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path
+                  d="M10 2a8 8 0 108 8 8 8 0 00-8-8zm0 3a5 5 0 015 5 5 5 0 01-5 5zm0 2.2V12.8A2.8 2.8 0 0010 7.2z"
+                />
+              </svg>
+              <span>Segmentasi</span>
+              <em class="lencana" id="lencana-seg"></em>
+            </button>
+            <button class="nav-butir" data-seksi="pembanding" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M3 4h6v12H3zm8 0h6v12h-6zM9 9h2v2H9z" />
+              </svg>
+              <span>Pembanding</span>
+            </button>
+            <button class="nav-butir" data-seksi="penelitian" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M3 16h3v-5H3zm5.5 0h3V5h-3zM14 16h3V8h-3z" />
+              </svg>
+              <span>Hasil penelitian</span>
+            </button>
+          </nav>
+
+          <div class="sisi-kaki">
+            <div class="kartu-penulis">
+              <div class="inisial">BA</div>
+              <div>
+                <strong>Benedict Amadeus Sandro</strong>
+                <span>Informatika &middot; UMN</span>
+              </div>
+            </div>
+            <p class="sisi-nota">Peraga skripsi. Bukan alat bantu diagnosis.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ================================================================ -->
+      <!-- Isi                                                              -->
+      <!-- ================================================================ -->
+      <main class="isi">
+        <header class="bilah-atas">
+          <div>
+            <h1 id="judul-seksi">Beranda</h1>
+            <p id="sub-seksi">
+              Ikhtisar penelitian dan cara memakai peraga ini
+            </p>
+          </div>
+          <div class="status-mesin" id="status-mesin">
+            <span class="titik" data-keadaan="menunggu"></span>
+            <span id="teks-mesin">memeriksa perangkat&hellip;</span
+            ><button class="bantu" data-bantu="webgpu"></button>
+          </div>
+        </header>
+
+        <!-- ------------------------------------------------------------ -->
+        <!-- BERANDA                                                       -->
+        <!-- ------------------------------------------------------------ -->
+        <section class="seksi aktif" id="seksi-beranda">
+          <div class="sorot">
+            <div class="sorot-teks">
+              <p class="kapsul">Skripsi Sarjana Komputer &middot; 2026</p>
+              <h2>
+                Segmentasi Zona Anatomi pada Citra MRI Pasien Kanker Prostat
+                menggunakan 2D U-Net dan Rekonstruksi 3D
+              </h2>
+              <p class="sorot-ket">
+                Peraga ini menjalankan model yang sama persis dengan yang
+                dilaporkan pada skripsi saya. Berkas MRI T2-weighted diunggah,
+                lalu <em>central gland</em> dan <em>peripheral zone</em>
+                dipetakan irisan demi irisan, disusun kembali menjadi volume
+                tiga dimensi, dan diukur volumenya. Seluruhnya berjalan di dalam
+                peramban Anda.
+              </p>
+              <div class="sorot-aksi">
+                <button
+                  class="tombol tombol-utama"
+                  data-pergi="segmentasi"
+                  type="button"
+                >
+                  Coba segmentasi
+                </button>
+                <button
+                  class="tombol tombol-sunyi"
+                  data-pergi="pelajari"
+                  type="button"
+                >
+                  Apa itu zona prostat?
+                </button>
+              </div>
+            </div>
+            <div class="sorot-angka">
+              <div class="angka-kartu">
+                <span class="angka-label"
+                  >Dice <em>central gland</em
+                  ><button class="bantu" data-bantu="dice"></button
+                ></span>
+                <strong>0,862</strong>
+                <span class="angka-ket">19 kasus uji</span>
+              </div>
+              <div class="angka-kartu">
+                <span class="angka-label"
+                  >Dice <em>peripheral zone</em
+                  ><button class="bantu" data-bantu="pz"></button
+                ></span>
+                <strong>0,710</strong>
+                <span class="angka-ket">19 kasus uji</span>
+              </div>
+              <div class="angka-kartu">
+                <span class="angka-label">Dice makro</span>
+                <strong>0,786</strong>
+                <span class="angka-ket">rerata kedua zona</span>
+              </div>
+              <div class="angka-kartu">
+                <span class="angka-label">Parameter model</span>
+                <strong>7,76 jt</strong>
+                <span class="angka-ket">per anggota ensemble</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="kisi-tiga">
+            <article class="panel">
+              <div class="ikon-panel ikon-cg"></div>
+              <h3>Apa yang dikerjakan</h3>
+              <p>
+                Model menandai setiap voxel sebagai latar,
+                <em>central gland</em>, atau <em>peripheral zone</em>. Hasilnya
+                dikembalikan ke ruang voxel berkas aslinya, sehingga dapat
+                ditumpuk langsung di atas MRI pada perangkat lunak pembaca.
+              </p>
+            </article>
+            <article class="panel">
+              <div class="ikon-panel ikon-pz"></div>
+              <h3>Mengapa penting</h3>
+              <p>
+                Sekitar tiga perempat kanker prostat tumbuh di
+                <em>peripheral zone</em>, dan penilaian PI-RADS memakai aturan
+                baca yang berbeda untuk tiap zona. Batas zona juga menentukan
+                volume kelenjar, yang dipakai menghitung kerapatan PSA.
+              </p>
+            </article>
+            <article class="panel">
+              <div class="ikon-panel ikon-ai"></div>
+              <h3>Cara kerjanya</h3>
+              <p>
+                Tiga 2D U-Net yang dilatih dengan benih berbeda dijalankan
+                berdampingan, masing-masing juga pada citra yang dicerminkan
+                kiri-kanan. Keenam keluarannya dirata-ratakan, lalu kelas dengan
+                peluang tertinggi dipilih.
+              </p>
+            </article>
+          </div>
+
+          <div class="panel panel-lebar">
+            <h3>Alur peraga</h3>
+            <ol class="langkah">
+              <li>
+                <strong>Unggah</strong
+                ><span
+                  >Berkas T2-weighted berformat NIfTI, <code>.nii</code> atau
+                  <code>.nii.gz</code>.</span
+                >
+              </li>
+              <li>
+                <strong>Prapemrosesan</strong
+                ><span
+                  >Orientasi disusun ulang ke RAS, intensitas dinormalisasi per
+                  volume, bidang irisan dilapis ke 442&times;442.</span
+                >
+              </li>
+              <li>
+                <strong>Inferensi</strong
+                ><span
+                  >Ensemble tiga anggota dengan TTA berjalan di peramban,
+                  memakai WebGPU bila tersedia.</span
+                >
+              </li>
+              <li>
+                <strong>Rekonstruksi</strong
+                ><span
+                  >Label dikembalikan ke ruang voxel asal, dibentuk menjadi
+                  permukaan tiga dimensi, lalu volumenya dihitung.</span
+                >
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- ------------------------------------------------------------ -->
+        <!-- PELAJARI                                                      -->
+        <!-- ------------------------------------------------------------ -->
+        <section class="seksi" id="seksi-pelajari">
+          <div class="panel panel-lebar">
+            <h3>Anatomi zonal prostat</h3>
+            <p class="prosa">
+              Prostat tidak seragam. McNeal membaginya menjadi beberapa zona
+              yang berbeda asal jaringannya, dan pada MRI T2-weighted pembagian
+              itu terlihat sebagai perbedaan intensitas sinyal. Pada praktik
+              pembacaan, zona-zona itu biasanya disederhanakan menjadi dua
+              bagian.
+            </p>
+            <div class="kisi-zona">
+              <div class="zona-kartu zona-cg">
+                <span class="zona-petak"></span>
+                <h4>
+                  <em>Central gland</em> (CG)<button
+                    class="bantu"
+                    data-bantu="cg"
+                  ></button>
+                </h4>
+                <p>
+                  Gabungan zona transisi dan zona sentral, terletak di bagian
+                  dalam kelenjar mengelilingi uretra. Pada T2-weighted sinyalnya
+                  cenderung lebih gelap dan bertekstur. Inilah bagian yang
+                  membesar pada pembesaran prostat jinak.
+                </p>
+              </div>
+              <div class="zona-kartu zona-pz">
+                <span class="zona-petak"></span>
+                <h4>
+                  <em>Peripheral zone</em> (PZ)<button
+                    class="bantu"
+                    data-bantu="pz"
+                  ></button>
+                </h4>
+                <p>
+                  Lapisan luar yang menyelubungi bagian posterior dan lateral
+                  kelenjar. Sinyalnya terang pada T2-weighted. Sekitar 70 sampai
+                  75 persen kanker prostat bermula di sini, sehingga batasnya
+                  penting bagi pembacaan.
+                </p>
+              </div>
+            </div>
+            <p class="prosa">
+              Pada peraga ini keduanya ditampilkan bersama sebagai satu kelenjar
+              utuh. Yang berada di luar kedua zona dianggap latar, yaitu
+              jaringan di sekitar prostat seperti kandung kemih, rektum, dan
+              otot dasar panggul. Model ini <strong>tidak</strong>
+              menandai lesi kanker; penandaan lesi adalah tugas model tersendiri
+              yang tidak termasuk dalam penelitian ini.
+            </p>
+          </div>
+
+          <div class="kisi-dua">
+            <article class="panel">
+              <h3>Mengapa dikerjakan dua dimensi</h3>
+              <p class="prosa">
+                Jarak antar irisan pada data ini sekitar 3 mm, sedangkan di
+                dalam bidang irisan hanya sekitar 0,47 mm. Dengan ketimpangan
+                sebesar itu, konvolusi tiga dimensi bekerja pada tetangga yang
+                jaraknya sangat berbeda antar sumbu. Pendekatan dua dimensi per
+                irisan menghindari persoalan tersebut dan tetap bersaing pada
+                data anisotropik.
+              </p>
+            </article>
+            <article class="panel">
+              <h3>Mengapa rekonstruksinya dibahas</h3>
+              <p class="prosa">
+                Prediksi dua dimensi harus disusun kembali menjadi volume, dan
+                prapemrosesannya harus dibalik supaya hasilnya kembali tepat di
+                ruang voxel asal. Penelusuran atas 22 penelitian sejenis
+                menemukan bahwa tidak satu pun melaporkan pemeriksaan kebenaran
+                spasial pada tahap ini. Peraga ini membalik seluruh
+                transformasinya dan menyimpan hasilnya dengan matriks affine
+                berkas masukan.
+              </p>
+            </article>
+          </div>
+
+          <div class="panel panel-lebar">
+            <h3>Istilah yang dipakai</h3>
+            <dl class="istilah">
+              <div>
+                <dt>Dice</dt>
+                <dd>
+                  Ukuran tumpang tindih dua himpunan voxel, bernilai 0 sampai 1.
+                  Nilai 1 berarti persis sama.
+                </dd>
+              </div>
+              <div>
+                <dt>IoU</dt>
+                <dd>
+                  Perbandingan irisan terhadap gabungan. Selalu lebih kecil
+                  daripada Dice untuk pasangan yang sama.
+                </dd>
+              </div>
+              <div>
+                <dt>TTA</dt>
+                <dd>
+                  <em>Test-time augmentation</em>. Citra dijalankan dua kali,
+                  yaitu apa adanya dan setelah dicerminkan kiri-kanan, lalu
+                  hasilnya dirata-ratakan.
+                </dd>
+              </div>
+              <div>
+                <dt>Ensemble</dt>
+                <dd>
+                  Beberapa model yang dilatih terpisah dijalankan bersama, lalu
+                  peluang keluarannya dirata-ratakan.
+                </dd>
+              </div>
+              <div>
+                <dt>NIfTI</dt>
+                <dd>
+                  Format berkas citra medis yang menyimpan voxel beserta matriks
+                  affine, yaitu letak dan arah citra pada ruang pemindai.
+                </dd>
+              </div>
+              <div>
+                <dt>Kerapatan PSA</dt>
+                <dd>
+                  Kadar PSA serum dibagi volume kelenjar. Ambang yang lazim
+                  dipakai 0,15 ng/mL per mL.
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <!-- ------------------------------------------------------------ -->
+        <!-- SEGMENTASI                                                    -->
+        <!-- ------------------------------------------------------------ -->
+        <section class="seksi" id="seksi-segmentasi">
+          <div class="panel" id="panel-unggah">
+            <div
+              class="jatuh"
+              id="jatuh"
+              tabindex="0"
+              role="button"
+              aria-label="Pilih atau jatuhkan berkas NIfTI"
+            >
+              <svg viewBox="0 0 48 48" class="ikon-jatuh" aria-hidden="true">
+                <path
+                  d="M24 32V10M24 10l-8 8M24 10l8 8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M8 30v6a4 4 0 004 4h24a4 4 0 004-4v-6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <p class="jatuh-judul">Jatuhkan berkas T2-weighted di sini</p>
+              <p class="jatuh-sub">
+                NIfTI<button class="bantu" data-bantu="nifti"></button> &middot;
+                <code>.nii</code> atau <code>.nii.gz</code> &middot; tidak
+                dikirim ke mana pun
+              </p>
+              <button
+                class="tombol tombol-utama"
+                id="tombol-pilih"
+                type="button"
+              >
+                Pilih berkas
+              </button>
+              <input type="file" id="berkas" accept=".nii,.nii.gz,.gz" hidden />
+            </div>
+            <p class="catatan-privasi">
+              Berkas diproses sepenuhnya di dalam peramban. Tidak ada data citra
+              yang dikirim ke server mana pun.
+            </p>
+          </div>
+
+          <div class="panel tersembunyi" id="panel-volume">
+            <h3>Volume terbaca</h3>
+            <dl class="kisi-info" id="info-volume"></dl>
+
+            <div class="kotak-model">
+              <div>
+                <strong
+                  >Ensemble<button class="bantu" data-bantu="ensemble"></button>
+                  tiga anggota dengan TTA<button
+                    class="bantu"
+                    data-bantu="tta"
+                  ></button
+                ></strong>
+                <p id="ket-model">
+                  Seed 42, 43, dan 44, masing-masing juga pada citra tercermin.
+                  Enam lintasan per irisan, setara angka yang dilaporkan pada
+                  skripsi.
+                </p>
+              </div>
+              <span class="kapsul-kecil" id="ukuran-model">93 MB</span>
+            </div>
+
+            <div class="baris-aksi">
+              <button
+                class="tombol tombol-utama"
+                id="tombol-jalan"
+                type="button"
+              >
+                Jalankan segmentasi
+              </button>
+              <button
+                class="tombol tombol-sunyi"
+                id="tombol-ganti"
+                type="button"
+              >
+                Ganti berkas
+              </button>
+            </div>
+
+            <div class="kemajuan tersembunyi" id="kemajuan">
+              <div class="bilah">
+                <div class="bilah-isi" id="bilah-isi"></div>
+              </div>
+              <p class="kemajuan-teks" id="kemajuan-teks"></p>
+            </div>
+          </div>
+
+          <div class="tumpukan tersembunyi" id="panel-hasil">
+            <div class="kisi-hasil">
+              <div class="panel panel-tampil">
+                <div class="kepala-panel">
+                  <h3>Irisan</h3>
+                  <label class="saklar">
+                    <input type="checkbox" id="saklar-lapis" checked />
+                    <span>Lapisan zona</span>
+                  </label>
+                </div>
+                <div class="kanvas-bungkus">
+                  <canvas id="kanvas-2d" width="442" height="442"></canvas>
+                </div>
+                <div class="penggeser">
+                  <input
+                    type="range"
+                    id="geser-irisan"
+                    min="0"
+                    max="0"
+                    value="0"
+                  />
+                  <output id="label-irisan">1 / 1</output>
+                </div>
+                <div class="penggeser">
+                  <label for="geser-alfa">Keburaman</label>
+                  <input
+                    type="range"
+                    id="geser-alfa"
+                    min="0"
+                    max="100"
+                    value="45"
+                  />
+                  <output id="label-alfa">45%</output>
+                </div>
+              </div>
+
+              <div class="panel panel-tampil">
+                <div class="kepala-panel">
+                  <h3>Rekonstruksi tiga dimensi</h3>
+                  <div class="kendali-kecil">
+                    <label class="saklar">
+                      <input type="checkbox" id="saklar-utuh" checked />
+                      <span class="petak petak-utuh"></span
+                      ><span>Kelenjar</span>
+                    </label>
+                    <label class="saklar">
+                      <input type="checkbox" id="saklar-cg" checked />
+                      <span class="petak petak-cg"></span><span>CG</span>
+                    </label>
+                    <label class="saklar">
+                      <input type="checkbox" id="saklar-pz" checked />
+                      <span class="petak petak-pz"></span><span>PZ</span>
+                    </label>
+                    <label class="saklar saklar-mati" id="bungkus-saklar-lesi">
+                      <input
+                        type="checkbox"
+                        id="saklar-lesi"
+                        checked
+                        disabled
+                      />
+                      <span class="petak petak-lesi"></span><span>Lesi</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="kanvas-bungkus" id="bungkus-3d">
+                  <canvas id="kanvas-3d"></canvas>
+                  <p class="petunjuk-3d">
+                    seret untuk memutar &middot; gulir untuk memperbesar
+                  </p>
+                </div>
+
+                <div class="baris-sudut">
+                  <span class="sudut-label">Sudut</span>
+                  <button class="sudut" data-arah="anterior" type="button">
+                    Depan
+                  </button>
+                  <button class="sudut" data-arah="kiri" type="button">
+                    Kiri
+                  </button>
+                  <button class="sudut" data-arah="posterior" type="button">
+                    Belakang
+                  </button>
+                  <button class="sudut" data-arah="kanan" type="button">
+                    Kanan
+                  </button>
+                  <button class="sudut" data-arah="serong" type="button">
+                    Serong
+                  </button>
+                </div>
+
+                <div class="kotak-lesi">
+                  <p class="prosa kotak-lesi-teks">
+                    Model ini tidak menyegmentasi lesi kanker; keluarannya hanya
+                    latar, <em>central gland</em>, dan <em>peripheral zone</em>.
+                    Lapisan lesi dapat ditambahkan dari berkas anotasi pembaca
+                    ahli, dan ditandai sebagai anotasi, bukan sebagai temuan
+                    model.
+                  </p>
+                  <button
+                    class="tombol tombol-sunyi"
+                    id="tombol-lesi"
+                    type="button"
+                  >
+                    Tambah anotasi lesi
+                  </button>
+                  <input
+                    type="file"
+                    id="berkas-lesi"
+                    accept=".nii,.nii.gz,.gz"
+                    hidden
+                  />
+                  <p class="nota" id="nota-lesi"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3>Ukuran</h3>
+              <div class="kisi-ukur" id="kisi-ukur"></div>
+
+              <div class="baris-psa">
+                <label for="isian-psa">PSA serum (ng/mL)</label
+                ><button class="bantu" data-bantu="psa"></button>
+                <input
+                  type="text"
+                  id="isian-psa"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="mis. 6,4"
+                />
+                <span id="hasil-psa" class="hasil-psa"></span>
+              </div>
+
+              <div class="baris-aksi">
+                <button
+                  class="tombol tombol-utama"
+                  id="tombol-unduh"
+                  type="button"
+                >
+                  Unduh label (.nii.gz)
+                </button>
+                <button
+                  class="tombol tombol-sunyi"
+                  id="tombol-banding"
+                  type="button"
+                >
+                  Bandingkan dengan anotasi pakar
+                </button>
+                <button
+                  class="tombol tombol-sunyi"
+                  id="tombol-ulang"
+                  type="button"
+                >
+                  Mulai lagi
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ------------------------------------------------------------ -->
+        <!-- PEMBANDING                                                    -->
+        <!-- ------------------------------------------------------------ -->
+        <section class="seksi" id="seksi-pembanding">
+          <div class="panel panel-lebar">
+            <h3>Membandingkan dengan anotasi pakar</h3>
+            <p class="prosa">
+              Peraga ini tidak tahu jawaban yang benar. Agar perbandingan
+              bermakna, anotasi rujukan harus Anda sediakan sendiri, yaitu
+              berkas label yang dibuat pembaca ahli untuk pemeriksaan yang sama.
+              Berkasnya harus memiliki ukuran matriks yang sama dengan citra
+              T2-weighted yang baru saja disegmentasi, dengan nilai
+              <code>1</code> untuk <em>central gland</em> dan
+              <code>2</code> untuk <em>peripheral zone</em>.
+            </p>
+          </div>
+
+          <div class="panel tersembunyi" id="banding-perlu">
+            <p class="kosong">
+              Jalankan segmentasi terlebih dahulu pada bagian Segmentasi, lalu
+              kembali ke sini.
+            </p>
+          </div>
+
+          <div class="panel" id="banding-unggah">
+            <div
+              class="jatuh jatuh-kecil"
+              id="jatuh-acuan"
+              tabindex="0"
+              role="button"
+              aria-label="Pilih berkas anotasi pakar"
+            >
+              <p class="jatuh-judul">Jatuhkan berkas anotasi pakar</p>
+              <p class="jatuh-sub">NIfTI berlabel 0, 1, dan 2</p>
+              <button
+                class="tombol tombol-sunyi"
+                id="tombol-pilih-acuan"
+                type="button"
+              >
+                Pilih berkas
+              </button>
+              <input
+                type="file"
+                id="berkas-acuan"
+                accept=".nii,.nii.gz,.gz"
+                hidden
+              />
+            </div>
+          </div>
+
+          <div class="tumpukan tersembunyi" id="banding-hasil">
+            <div class="panel">
+              <h3>Kesepakatan dengan anotasi pakar</h3>
+              <div class="kisi-ukur" id="kisi-banding"></div>
+              <p class="nota" id="nota-banding"></p>
+            </div>
+
+            <div class="kisi-hasil">
+              <div class="panel panel-tampil">
+                <div class="kepala-panel">
+                  <h3>Berdampingan</h3>
+                  <div class="kendali-kecil">
+                    <span class="tanda-kecil"
+                      ><span class="petak petak-model"> </span>Model</span
+                    >
+                    <span class="tanda-kecil"
+                      ><span class="petak petak-acuan"> </span>Pakar</span
+                    >
+                    <span class="tanda-kecil"
+                      ><span class="petak petak-sepakat"> </span>Sepakat<button
+                        class="bantu"
+                        data-bantu="sepakat"
+                      ></button
+                    ></span>
+                  </div>
+                </div>
+                <div class="kanvas-bungkus">
+                  <canvas id="kanvas-banding" width="442" height="442"></canvas>
+                </div>
+                <div class="penggeser">
+                  <input
+                    type="range"
+                    id="geser-banding"
+                    min="0"
+                    max="0"
+                    value="0"
+                  />
+                  <output id="label-banding">1 / 1</output>
+                </div>
+              </div>
+
+              <div class="panel panel-tampil">
+                <div class="kepala-panel">
+                  <h3>Dice per irisan</h3>
+                </div>
+                <div class="kanvas-bungkus kanvas-grafik">
+                  <canvas id="kanvas-grafik" width="640" height="420"></canvas>
+                </div>
+                <p class="nota">
+                  Irisan tanpa zona pada kedua berkas tidak memiliki Dice yang
+                  terdefinisi dan dilewati.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ------------------------------------------------------------ -->
+        <!-- PENELITIAN                                                    -->
+        <!-- ------------------------------------------------------------ -->
+        <section class="seksi" id="seksi-penelitian">
+          <div class="panel panel-lebar">
+            <h3>Hasil pada data uji</h3>
+            <p class="prosa">
+              Diukur pada 19 pemeriksaan Prostate158 yang disisihkan dan tidak
+              pernah dipakai selama pelatihan maupun pemilihan model. Seluruh
+              metrik dihitung pada ruang voxel asal, per kasus.
+            </p>
+            <div class="tabel-bungkus">
+              <table class="tabel">
+                <thead>
+                  <tr>
+                    <th>Metrik</th>
+                    <th><em>Central gland</em></th>
+                    <th><em>Peripheral zone</em></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Dice</td>
+                    <td>0,8622 &plusmn; 0,0490</td>
+                    <td>0,7104 &plusmn; 0,1299</td>
+                  </tr>
+                  <tr>
+                    <td>IoU</td>
+                    <td>0,7608</td>
+                    <td>0,5650</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      HD95<button class="bantu" data-bantu="hd95"></button>
+                    </td>
+                    <td>5,79 mm</td>
+                    <td>5,93 mm</td>
+                  </tr>
+                  <tr>
+                    <td>ASD</td>
+                    <td>1,38 mm</td>
+                    <td>1,24 mm</td>
+                  </tr>
+                  <tr>
+                    <td><em>Precision</em></td>
+                    <td>0,8845</td>
+                    <td>0,8493</td>
+                  </tr>
+                  <tr>
+                    <td><em>Recall</em></td>
+                    <td>0,8458</td>
+                    <td>0,6303</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="kisi-dua">
+            <article class="panel">
+              <h3>Terhadap konfigurasi dasar</h3>
+              <p class="prosa">
+                Model final mengungguli konfigurasi dasar sebesar 0,0313 Dice
+                makro, lebih baik pada 18 dari 19 kasus. Uji peringkat bertanda
+                Wilcoxon memberi <em>p</em> = 0,0002 dengan ukuran efek
+                rank-biserial 0,88.
+              </p>
+            </article>
+            <article class="panel">
+              <h3>Pada kohort eksternal</h3>
+              <p class="prosa">
+                Pada 204 pemeriksaan PROSTATEx yang tidak pernah dilihat model,
+                Dice makro turun dari 0,7863 menjadi 0,7364. Sebagian besar
+                penurunan berasal dari resolusi dalam bidang yang berbeda dan
+                tidak dikompensasi prapemrosesan.
+              </p>
+            </article>
+          </div>
+
+          <div class="panel panel-lebar">
+            <h3>Terhadap kesepakatan antar pembaca</h3>
+            <p class="prosa">
+              Dua pembaca ahli menganotasi data uji yang sama. Kesepakatan di
+              antara keduanya menjadi tolok ukur yang wajar, sebab model tidak
+              dapat diharapkan melampaui ketidaksepakatan manusia itu sendiri.
+            </p>
+            <div class="kisi-ukur">
+              <div class="kartu-ukur">
+                <div class="nama">
+                  <span class="petak petak-cg"></span>CG, antar pembaca
+                </div>
+                <div class="nilai">0,873</div>
+              </div>
+              <div class="kartu-ukur">
+                <div class="nama">
+                  <span class="petak petak-cg"></span>CG, model tercapai
+                </div>
+                <div class="nilai">98,8<span class="satuan">%</span></div>
+              </div>
+              <div class="kartu-ukur">
+                <div class="nama">
+                  <span class="petak petak-pz"></span>PZ, antar pembaca
+                </div>
+                <div class="nilai">0,747</div>
+              </div>
+              <div class="kartu-ukur">
+                <div class="nama">
+                  <span class="petak petak-pz"></span>PZ, model tercapai
+                </div>
+                <div class="nilai">95,1<span class="satuan">%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel panel-lebar panel-sangkalan">
+            <h3>Batasan</h3>
+            <p class="prosa">
+              Peraga ini adalah peraga hasil penelitian skripsi dan
+              <strong>bukan alat bantu diagnosis</strong>. Modelnya dilatih pada
+              119 pemeriksaan dengan protokol tunggal, sehingga hasilnya pada
+              citra dari pemindai, protokol, atau resolusi lain dapat menurun.
+              Setiap keluaran harus diperiksa oleh pembaca yang berwenang.
+            </p>
+            <p class="kecil" id="jejak-model"></p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

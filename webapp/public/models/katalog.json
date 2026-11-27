@@ -1,0 +1,65 @@
+{
+  "arsitektur": "ProstateUNet2D",
+  "masukan": {
+    "nama": "irisan",
+    "bentuk": [
+      1,
+      1,
+      442,
+      442
+    ],
+    "tipe": "float32"
+  },
+  "keluaran": {
+    "nama": "peluang",
+    "bentuk": [
+      1,
+      3,
+      442,
+      442
+    ],
+    "catatan": "peluang pasca-softmax; 0 latar, 1 CG, 2 PZ"
+  },
+  "prapemrosesan": {
+    "normalisasi": "per_volume",
+    "persentil": [
+      0.5,
+      99.5
+    ],
+    "z_resample": false,
+    "mode_spasial": "crop_pad",
+    "ukuran_target": [
+      442,
+      442
+    ]
+  },
+  "tta_flip_kiri_kanan": true,
+  "sumbu_flip": "H, yaitu sumbu RAS ke-0 (kiri-kanan)",
+  "anggota": [
+    {
+      "berkas": "anggota_seed42.onnx",
+      "seed": 42,
+      "epoch": 88,
+      "mb": 31.1,
+      "sha256_checkpoint": "2366e3c68f5ec616b19c0e7df39f9135898fd287b9436ce5dfab7baf8528d5d2",
+      "sha256_onnx": "6b54358e5a26cd5b4abdc0888ede76b8662afa7889552301a3525c7a3d0bdb6c"
+    },
+    {
+      "berkas": "anggota_seed43.onnx",
+      "seed": 43,
+      "epoch": 62,
+      "mb": 31.1,
+      "sha256_checkpoint": "0ee59ac4c5511869c4910cfb6a385ae2f758623b8137f42a7052c15eab443179",
+      "sha256_onnx": "e739def1229827dc531b5fc767f8229fa400d6f049f776b30b8eff5c79c3ca72"
+    },
+    {
+      "berkas": "anggota_seed44.onnx",
+      "seed": 44,
+      "epoch": 98,
+      "mb": 31.1,
+      "sha256_checkpoint": "427b134123b64ddfceab0a9043eb7937dd424db9c2ab2924975ab0512012cd98",
+      "sha256_onnx": "2f1a25902d34149c638900dfe85125d0404d97302fe9b1b9b89684d0e6781443"
+    }
+  ],
+  "ensemble_id_sha256": "ec21408e3ecf80b87b152be89e742e73fc4b1160dedbb64289d61ab0398c3cef"
+}

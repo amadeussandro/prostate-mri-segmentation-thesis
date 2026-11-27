@@ -8,6 +8,26 @@ back into a volume.
 **Author:** Benedict Amadeus Sandro ([ORCID 0009-0000-1459-9139](https://orcid.org/0009-0000-1459-9139))
 **Supervisor:** Eunike Endariahna Surbakti, S.Kom., M.T.I.
 
+**Live demo:** <https://webapp-zona-prostat.vercel.app/>
+
+---
+
+## Live demo
+
+A browser-only viewer for the final three-member ensemble. A T2-weighted NIfTI
+is uploaded, segmented into central gland and peripheral zone, and shown both
+as slices and as a 3D reconstruction, with per-zone volumes and PSA density.
+A reader's annotation can be supplied to obtain Dice, IoU and a per-slice
+agreement plot against it.
+
+Nothing leaves the browser: the ONNX members are fetched once, cached, and run
+with ONNX Runtime Web on WebGPU where available.
+
+The source is in [`webapp/`](webapp/). The three `.onnx` members are **not** in
+this repository, in keeping with the rule that model weights stay out of Git;
+`scripts/export_anggota_webapp.py` regenerates them from the checkpoints and
+verifies each against the recorded SHA-256.
+
 ---
 
 ## What this study is, and is not
