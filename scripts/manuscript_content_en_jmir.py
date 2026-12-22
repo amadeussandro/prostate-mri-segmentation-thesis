@@ -1460,7 +1460,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
     add(("p",
         f"The analysis code, configuration files, {'the 3' if pc else 'both'} prespecifications, and the scripts that "
         "generate every number in this article are publicly available in the project "
-        "repository [@repo]. The frozen final model is identified there by the SHA-256 hashes "
+        "repository, archived as release jmir-v13 [@repo]. The frozen final model is identified there by the SHA-256 hashes "
         "of its 3 members' weights, together with the record of its selection. The 3 "
         "verification levels are also provided as a standalone script that "
         "depends only on NumPy and NiBabel (tools/verify_reconstruction.py), so that they can "
@@ -1599,7 +1599,8 @@ REFERENCES = {
     "picai_lancet": "Saha A, Bosma JS, Twilt JJ, van Ginneken B, Bjartell A, Padhani AR, et al. Artificial intelligence and radiologists in prostate cancer detection on MRI (PI-CAI): an international, paired, non-inferiority, confirmatory study. Lancet Oncol 2024 Jul;25(7):879-887. [doi: 10.1016/S1470-2045(24)00220-1] [Medline: 38876123]",
     "picai_data": "Saha A, Twilt JJ, Bosma JS, van Ginneken B, Yakar D, Elschot M, et al. The PI-CAI challenge: public training and development dataset (version 2.0). Zenodo. 2022 Jun 10. [doi: 10.5281/zenodo.6624726]",
     "picai_labels": "Diagnostic Image Analysis Group, Radboud University Medical Center. picai_labels: annotations and clinical information for the PI-CAI public training and development dataset. GitHub. URL: https://github.com/DIAGNijmegen/picai_labels [accessed 2026-11-12]",
-    "repo": "Sandro BA. prostate-mri-segmentation-thesis. GitHub. URL: https://github.com/amadeussandro/prostate-mri-segmentation-thesis [accessed 2026-11-10] [[TO FILL: Zenodo DOI]]",
+    # A fixed release tag, so the reference points at the code that produced this version.
+    "repo": "Sandro BA, Surbakti EE, Agustriawan D, Widjaja M. prostate-mri-segmentation-thesis, release jmir-v13. GitHub. 2026. URL: https://github.com/amadeussandro/prostate-mri-segmentation-thesis/releases/tag/jmir-v13 [accessed 2026-12-22]",
 }
 # Once the GitHub release is archived on Zenodo, build with JMIR_ZENODO_DOI=10.5281/zenodo.N
 # and the reference carries the DOI instead of the placeholder.

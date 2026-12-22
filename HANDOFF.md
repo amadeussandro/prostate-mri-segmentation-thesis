@@ -952,3 +952,5 @@ before any PI-CAI file was downloaded; erratum 2026-11-12). Nothing is committed
   CITATION.cff and LICENSE (MIT, as the README states) added for the Zenodo release; once the DOI
   exists, rebuild with `JMIR_ZENODO_DOI=10.5281/zenodo.N` and the reference carries it.
   Files: `...-EN-JMIRrevision-221226-v13.docx`, pack `JMIR_submission_221226-v13`.
+- v13b (2026-12-22): the code reference cites the fixed GitHub release tag jmir-v13 instead of a
+  Zenodo placeholder, so the manuscript has no [[TO FILL]] left; JMIR_ZENODO_DOI still overrides it.
