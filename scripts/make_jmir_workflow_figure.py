@@ -19,6 +19,9 @@ from manuscript_numbers_jmir import jmir_numbers  # noqa: E402
 
 INK, MUTED, EDGE = "#1f2933", "#52606d", "#3e4c59"
 FILL = {"data": "#dceaf7", "step": "#f5f7fa", "out": "#e3f1e6", "ext": "#fdf0dc"}
+if os.environ.get("JMIR_FIG_MONO"):   # v12: black and white, as the supervisor asked
+    INK = MUTED = EDGE = "#000000"
+    FILL = {k: "#ffffff" for k in FILL}
 
 
 def box(ax, x, y, w, h, title, body, kind="step"):
@@ -137,4 +140,5 @@ def main(picai: bool = False) -> None:
 
 if __name__ == "__main__":
     import sys
-    main(picai="--picai" in sys.argv)   # with --picai, set JMIR_FIG_OUT to a v10 folder
+    # with --picai, set JMIR_FIG_OUT to a v10 or later folder; JMIR_FIG_MONO=1 for black and white
+    main(picai="--picai" in sys.argv)

@@ -1,0 +1,15 @@
+{
+ "case": "003",
+ "macro_dice": 0.8134,
+ "rule": "median macro Dice, held-out",
+ "volume_ml": {
+  "reference": {
+   "CG": 77.4,
+   "PZ": 13.8
+  },
+  "model": {
+   "CG": 69.7,
+   "PZ": 10.2
+  }
+ }
+}

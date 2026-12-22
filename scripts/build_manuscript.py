@@ -376,7 +376,12 @@ def main() -> None:
     ap.add_argument("--picai", action="store_true",
                     help="with --jmir: add the PI-CAI PSA density analysis (v10); "
                          "results still missing are printed as [[PENDING ...]] markers")
+    ap.add_argument("--compact", action="store_true",
+                    help="with --jmir --picai: move whole sentences to Multimedia Appendix 3 "
+                         "(manuscript_compact_jmir); v11 and later")
     args = ap.parse_args()
+    if args.compact and not (args.jmir and args.picai):
+        ap.error("--compact needs --jmir --picai")
 
     if args.jmir:
         from manuscript_numbers_jmir import jmir_numbers
@@ -384,8 +389,12 @@ def main() -> None:
             import manuscript_content_id_jmir as content
         else:
             import manuscript_content_en_jmir as content
-        blocks, cited = resolve_citations(content.build(jmir_numbers(picai=args.picai)),
-                                          content.REFERENCES)
+        blocks = content.build(jmir_numbers(picai=args.picai))
+        if args.compact:
+            import manuscript_compact_jmir as mc
+            blocks, moved = mc.compact(blocks, args.lang)
+            print(f"  compact: {sum(len(ss) for _, ss in moved)} sentences moved to Multimedia Appendix 3")
+        blocks, cited = resolve_citations(blocks, content.REFERENCES)
         if args.lang == "id":
             blocks = localize(blocks, to_indonesian_decimals)
         out = args.out or os.path.join(PROJECT, "JurnalJMIR-BenedictAmadeusSandro-JMIR-revision.docx")

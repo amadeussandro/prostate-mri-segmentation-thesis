@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import List, Tuple
 
-from manuscript_content_en_jmir import (FIG_J, FIG_J10, REFERENCES, _r2, d3, mm, pend, sg)  # noqa: F401
+from manuscript_content_en_jmir import (FIG_J, FIG_J10, FIG_V12, REFERENCES, reorder_back_matter, _r2, d3, mm, pend, sg)  # noqa: F401
 
 TITLE_CORE = ("Segmentasi Zona Anatomi pada MRI Prostat Menggunakan 2D U-Net dan "
               "Rekonstruksi 3D yang Tervalidasi Secara Spasial")
@@ -83,6 +83,10 @@ def build(N: dict) -> List[Tuple[str, object]]:
     t_e1b = tost["test_E1_minus_baseline"]
     dec = nc["decision"]["rules"]
     lit = N["lit"]
+    import json as _json
+    import os as _os
+    rd = _json.load(open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                                       FIG_V12, "F6_3d_render.json"), encoding="utf8"))
     lit_space = {k: v for k, v in lit["space"].items() if k != "not stated"}
     if not (lit["reasm_yes"] == 0 and lit["inv_yes"] == 0 and lit["geo_k"] == 0
             and list(lit_space) == ["resampled or preprocessed grid"] and lit_space[
@@ -185,48 +189,52 @@ def build(N: dict) -> List[Tuple[str, object]]:
         # menggantikannya. Tanpa PI-CAI, abstrak v9 tetap seperti semula.
         short = {
             "Latar Belakang":
-                "Jaringan dua dimensi (2D) tetap praktis untuk magnetic resonance imaging (MRI) "
-                "prostat, yang irisannya tebal. Keluaran per irisannya harus disusun kembali "
-                "menjadi volume 3D, langkah rutin yang kesalahannya bisa tidak terlihat: sebuah "
-                "volume dapat memiliki header yang sah tetapi tetap tercermin atau bergeser.",
+                "Kanker prostat menyebabkan hampir 1.5 juta kasus baru dan sekitar 397 ribu "
+                "kematian pada 2022. Jaringan dua dimensi (2D) cocok untuk magnetic resonance "
+                "imaging (MRI) prostat, yang irisannya tebal, tetapi keluarannya harus disusun "
+                "kembali menjadi volume 3D, langkah rutin yang kesalahannya bisa tidak terlihat: "
+                "sebuah volume dapat memiliki header yang sah tetapi tetap tercermin atau "
+                "bergeser.",
             "Tujuan":
-                "Mengembangkan 2D U-Net untuk central gland (CG) dan peripheral zone (PZ), "
-                "merekonstruksi dan memverifikasi keluarannya di ruang voxel 3D asli, mengukur "
+                "Mengembangkan 2D U-Net untuk central gland (CG) dan peripheral zone (PZ) serta "
+                "membandingkannya dengan kesepakatan ahli, merekonstruksi dan memverifikasi "
+                "keluarannya dalam 3D, mengukur "
                 "pemeriksaan mana yang mendeteksi kesalahan rekonstruksi yang mana, dan menguji "
                 "volumenya untuk densitas prostate-specific antigen (PSA).",
             "Metode":
                 f"Empat konfigurasi pelatihan dibandingkan pada Prostate158 (119 data latih, 20 "
-                f"validasi, 19 uji); dengan aturan yang ditetapkan sebelumnya, konfigurasi "
-                f"terpilih direplikasi dengan {n_seed} seed, dengan dan tanpa masukan 2.5D, dan "
-                f"ensemble dengan perataan cermin dibekukan sebagai model final. Rekonstruksi "
+                f"validasi, 19 uji); konfigurasi terpilih direplikasi dengan {n_seed} seed "
+                f"menurut aturan yang ditetapkan sebelumnya, dan ensemble dengan perataan cermin "
+                f"dibekukan. Volume dibangun ulang dengan menulis setiap irisan ke indeks "
+                f"tersimpannya, membalik prapemrosesan, dan memulihkan geometri sumber, lalu "
                 f"diverifikasi dengan pemeriksaan geometri berbasis header dan round-trip test "
                 f"tanpa model. Enam jenis kesalahan rekonstruksi disuntikkan ke {mf['v0_n']} "
                 f"segmentasi referensi dari 4 kohort publik. Model dibandingkan dengan pembaca "
                 f"ahli kedua dan diterapkan pada PROSTATEx (n={e['n_cases']}) dan NCI-ISBI 2013 "
-                f"(n={nc['n']}). Dalam analisis lanjutan yang juga ditetapkan sebelumnya pada "
-                f"PI-CAI (n={th(pp['n'])}), densitas PSA dari volume seluruh kelenjar hasil model "
-                f"dibandingkan dengan densitas PSA dari volume pada laporan radiologi untuk "
+                f"(n={nc['n']}). Pada PI-CAI (n={th(pp['n'])}), analisis yang ditetapkan "
+                f"sebelumnya membandingkan densitas PSA dari volume seluruh kelenjar hasil model "
+                f"dengan densitas PSA dari volume laporan radiologi untuk "
                 f"mendeteksi kanker yang bermakna klinis (margin noninferioritas {mgn} pada area "
                 f"under the curve [AUC]).",
             "Hasil":
                 f"Pipeline yang benar mengembalikan seluruh {mf['v0_n']} referensi secara persis. "
                 f"Dari {th(nd)} rekonstruksi yang rusak, pemeriksaan geometri menandai {th(n1)} "
                 f"dan round-trip test {th(n2)}; gabungan keduanya menandai semuanya, tanpa tanda "
-                f"palsu. Melewatkan reorientasi tidak merusak pada satu kohort, tetapi menurunkan "
-                f"Dice CG menjadi {d3(nci['V1_no_reorientation']['dice_CG'])} pada kohort lain. "
+                f"palsu. Tanpa reorientasi, satu kohort tidak rusak, tetapi "
+                f"Dice CG kohort lain turun menjadi {d3(nci['V1_no_reorientation']['dice_CG'])}. "
                 f"Pada data uji, Dice adalah {d3(cg['dice']['mean'])} (IK 95% "
                 f"{d3(cg['dice']['ci_low'])}–{d3(cg['dice']['ci_high'])}) untuk CG dan "
                 f"{d3(pz['dice']['mean'])} ({d3(pz['dice']['ci_low'])}–"
                 f"{d3(pz['dice']['ci_high'])}) untuk PZ, dibandingkan Dice antarpembaca "
-                f"{d3(r2['dice_CG_r1_vs_r2']['mean'])} dan {d3(r2['dice_PZ_r1_vs_r2']['mean'])}. "
-                f"Rentang antarkonfigurasi pelatihan ({d3(N['arm_spread'])}) serupa dengan "
-                f"rentang antar-seed ({d3(sd_['range_2d'])}), dan masukan 2.5D tidak membantu. "
+                f"{d3(r2['dice_CG_r1_vs_r2']['mean'])} dan {d3(r2['dice_PZ_r1_vs_r2']['mean'])}, "
+                f"yaitu {r2['dice_CG_model_minus_interreader']['ratio_of_means']*100:.1f}% dan "
+                f"{r2['dice_PZ_model_minus_interreader']['ratio_of_means']*100:.1f}% dari "
+                f"kesepakatan ahli. "
                 f"Pada NCI-ISBI 2013, aturan connected-component yang ditetapkan sebelumnya "
                 f"menurunkan jarak Hausdorff persentil ke-95 CG dari "
                 f"{mm(nc1['primary']['cg_hd95_none']['mean'])} menjadi "
                 f"{mm(nc1['secondary']['R1']['cg']['hd95_after']['mean'])} mm "
-                f"({fp(nc1['secondary']['R1']['cg']['hd95']['wilcoxon_p'])}) pada uji "
-                f"konfirmatorinya. Pada PI-CAI, AUC adalah {d3(pp['auc_a'])} dengan volume model "
+                f"({fp(nc1['secondary']['R1']['cg']['hd95']['wilcoxon_p'])}). Pada PI-CAI, AUC adalah {d3(pp['auc_a'])} dengan volume model "
                 f"dan {d3(pp['auc_b'])} dengan volume laporan (selisih {d3(pp['diff'])}; IK 95% "
                 f"{ci(pp['diff_ci95'])}): noninferior, tidak superior. Volume model lebih kecil "
                 f"{mm(-pv['bias'])} mL, sehingga pada {pc['threshold']:.2f} ng/mL/mL "
@@ -239,20 +247,22 @@ def build(N: dict) -> List[Tuple[str, object]]:
                 "kesalahan yang merusak. Terlihat atau tidaknya sebuah kesalahan bergantung pada "
                 "cara data disimpan. Studi yang menurunkan hasil 3D dari segmentasi 2D sebaiknya "
                 f"melaporkan kedua pemeriksaan tersebut; tidak satu pun dari {lit['n']} studi "
-                "prostat yang diaudit melakukannya. Densitas PSA dari volume model mengurutkan "
-                "pasien sama baiknya dengan densitas PSA dari volume laporan, tetapi ambangnya "
+                "prostat yang diaudit melakukannya. Densitas PSA berbasis model mengurutkan "
+                "pasien sama baiknya dengan densitas PSA berbasis laporan, tetapi ambangnya "
                 "tidak dapat dipindahkan begitu saja.",
         }
         B[:] = [(k, (v[0], short[v[0]])) if k == "abs" and v[0] in short else (k, v) for k, v in B]
         n_abs = sum(len(t.split()) for t in short.values())
         if n_abs > 450:
-            raise RuntimeError(f"abstrak berisi {n_abs} kata; batas JMIR 450")
+            raise RuntimeError(f"abstrak berisi {n_abs} kata; batas JMIR 450: "
+                               f"{ {k: len(t.split()) for k, t in short.items()} }")
 
     # ----------------------------------------------------------- pendahuluan
     add(("h2", "Pendahuluan"))
     add(("p",
         "Kanker prostat adalah kanker kedua yang paling sering didiagnosis pada pria di "
-        "seluruh dunia [@sung]. MRI multiparametrik berperan sentral dalam deteksi dan "
+        "seluruh dunia, dengan hampir 1.5 juta kasus baru dan sekitar 397 ribu kematian pada "
+        "2022 [@sung]. MRI multiparametrik berperan sentral dalam deteksi dan "
         "penentuan stadiumnya, dan pelaporan terstruktur menyusun interpretasi berdasarkan "
         "anatomi zona kelenjar [@turkbey,weinreb]. PZ dan CG, yang mencakup zona transisi dan "
         "zona sentral [@mcneal], berbeda dalam tampilan dan dalam makna tumor yang tumbuh di "
@@ -281,7 +291,11 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "kritis studi kecerdasan artifisial sudah banyak; sebuah scoping review terbaru "
         "mengidentifikasi 46 di antaranya [@cabello]. Pedoman yang paling relevan di sini meminta "
         "penulis menjelaskan prapemrosesan dan membagikan kode [@claim,tripod_ai], tetapi tidak "
-        "menanyakan bagaimana volume hasil rekonstruksi diverifikasi."))
+        "menanyakan bagaimana volume hasil rekonstruksi diverifikasi. Celah ini terlihat pada "
+        f"karya terpublikasi: dalam audit yang dilaporkan di bawah, tidak satu pun dari "
+        f"{lit['n']} studi segmentasi prostat 2D atau 2.5D menjelaskan cara keluaran per "
+        "irisannya disusun kembali menjadi volume, dan tidak satu pun melaporkan pemeriksaan "
+        "hasilnya."))
     add(("p",
         "Yang belum tersedia adalah bukti tentang pemeriksaan mana yang benar-benar mendeteksi "
         "kesalahan yang mana, dan apakah jawabannya berlaku lintas dataset. Penelitian ini "
@@ -346,7 +360,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "yang ditetapkan sebelumnya dan bukan bagian dari protokol awal. Bila suatu analisis "
         "pertama kali dijalankan dengan model seed-tunggal, hasilnya dilaporkan berdampingan "
         "dengan hasil model final."))
-    add(("fig", (f"{FIG_J10 if pc else FIG_J}/F1_workflow.png",
+    add(("fig", (f"{FIG_V12}/F1_workflow.png",
         'Gambar 1. Alur penelitian dan jumlah kasus.')))
 
     add(("h3", "Sumber Data"))
@@ -426,7 +440,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "standar dipilih dengan sengaja: pipeline yang mengonfigurasi diri menunjukkan bahwa "
         "U-Net tanpa modifikasi tetap kompetitif [@isensee], dan arsitektur baru akan "
         "mencampuradukkan analisis rekonstruksi dengan desain model."))
-    add(("fig", (f"{FIG_J}/F2_unet.png",
+    add(("fig", (f"{FIG_V12}/F2_unet.png",
         'Gambar 2. Arsitektur 2D U-Net (garis putus-putus: skip connection).')))
     add(("p",
         "Empat konfigurasi dilatih, masing-masing berbeda dari pembandingnya pada 1 faktor: "
@@ -468,11 +482,17 @@ def build(N: dict) -> List[Tuple[str, object]]:
 
     add(("h3", "Rekonstruksi 3D dan Verifikasi"))
     add(("p",
-        "Setiap irisan prediksi ditulis kembali ke indeks aksial yang dibawanya, tidak pernah "
-        "menurut urutan loader; indeks yang hilang atau ganda memicu error. Volume kemudian "
-        "ditransformasi balik melalui rantai prapemrosesan dalam urutan terbalik dengan "
-        "interpolasi nearest-neighbor dan ditulis sebagai NIfTI dengan affine dan spasi sumber "
-        "(Gambar 3). Empat pemeriksaan didefinisikan pada 3 tingkat."))
+        "Segmentasi 3D dibangun dari prediksi per irisan dalam 4 langkah (Gambar 3). "
+        "Pertama, setiap irisan prediksi ditulis kembali ke indeks aksial yang dibawanya, tidak "
+        "pernah menurut urutan loader; indeks yang hilang atau ganda memicu error. Kedua, "
+        "padding atau cropping bidang irisan dibatalkan dengan offset yang disimpan untuk kasus "
+        "tersebut. Ketiga, reorientasi dibalik sehingga array kembali ke orientasi penyimpanan "
+        "sumbernya. Keempat, volume ditulis sebagai NIfTI dengan affine dan spasi voxel sumber. "
+        "Setiap langkah hanya memindahkan voxel tanpa menginterpolasinya, sehingga label tidak "
+        "pernah tercampur. Volume zona dihitung dari berkas yang ditulis. Untuk tampilan, "
+        "permukaan setiap zona diekstraksi dengan algoritme marching cubes [@lorensen] dan "
+        "digambar dalam koordinat pemindai, sehingga render menunjukkan volume tepat di tempat "
+        "berkas menempatkannya. Empat pemeriksaan atas hasilnya didefinisikan pada 3 tingkat."))
     add(("p",
         "Tingkat 1, pemeriksaan geometri, membaca header berkas yang ditulis dan membandingkan "
         "bentuk array, affine, spasi voxel, kode orientasi, dan himpunan label dengan sumbernya. "
@@ -486,7 +506,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "koordinat pemindai, dan kelenjar harus menempati rangkaian irisan yang bersambung "
         "dengan centroid dalam bidang yang tidak berpindah lebih dari 15 mm antara irisan yang "
         "berdekatan. Kedua ambang ditetapkan sebelum hasil penyuntikan kesalahan dibaca."))
-    add(("fig", (f"{FIG_J}/F3_reconstruction_verification.png",
+    add(("fig", (f"{FIG_V12}/F3_reconstruction_verification.png",
         'Gambar 3. Pipeline rekonstruksi dan 3 tingkat verifikasi.')))
 
     add(("h3", "Eksperimen Penyuntikan Kesalahan"))
@@ -652,7 +672,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
            f"Seluruh analisis lain dijalankan pada CPU dengan Python v3.13 (Python " if pc else
            f"Tesla T4; seluruh analisis lain dijalankan pada CPU dengan Python v3.13 (Python ") +
         f"Software Foundation), PyTorch v2.14 (Linux Foundation), NiBabel v5.4, SimpleITK v2.4, "
-        f"dan SciPy v1.18."))
+        f"SciPy v1.18, dan scikit-image v0.26."))
 
     # ----------------------------------------------------------------- hasil
     add(("h2", "Hasil"))
@@ -886,6 +906,18 @@ def build(N: dict) -> List[Tuple[str, object]]:
         'Gambar 4. Proporsi kasus rusak yang ditandai setiap pemeriksaan, per kesalahan dan kohort. Arsiran: kesalahan tidak mengubah hasil rekonstruksi (no damage).')))
     add(("fig", (f"{FIG_J}/jmir_F4_mirrored_volume_passes.png",
         'Gambar 5. Rekonstruksi yang benar (atas) dan rekonstruksi tercermin yang tetap lulus setiap pemeriksaan header (bawah).')))
+    rv = rd["volume_ml"]
+    add(("p",
+        f"Gambar 6 menampilkan rekonstruksi yang telah diverifikasi sebagai objek 3D, untuk "
+        f"kasus data uji yang macro Dice-nya merupakan median dari {g['n']} kasus (kasus "
+        f"{rd['case']}, macro Dice {d3(rd['macro_dice'])}). Permukaan hasil model berada di "
+        f"tempat yang sama dengan permukaan ahli dalam koordinat pemindai, dengan PZ melingkupi "
+        f"bagian belakang CG, dan kedua zona lebih kecil (CG {rv['model']['CG']:.1f} vs "
+        f"{rv['reference']['CG']:.1f} mL; PZ {rv['model']['PZ']:.1f} vs "
+        f"{rv['reference']['PZ']:.1f} mL), sejalan dengan kekurangan volume yang dilaporkan di "
+        f"bawah."))
+    add(("fig", (f"{FIG_V12}/F6_3d_render.png",
+        'Gambar 6. Render permukaan anotasi ahli (A, B) dan keluaran model hasil rekonstruksi (C, D) untuk kasus data uji dengan macro Dice median, dilihat dari belakang (A, C) dan dari oblik posterior kiri (B, D) dalam koordinat pemindai. Permukaan dihaluskan untuk tampilan; volume dihitung dari voxel yang tidak dihaluskan.')))
 
     add(("h3", "Volume Zona dan Densitas PSA"))
     w = vs["whole"]
@@ -893,7 +925,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         f"Model meremehkan volume kelenjar utuh sebesar {mm(-w['bias'])} mL "
         f"({abs(w['pct_of_gt']):.1f}% dari referensi; batas kesepakatan 95% {mm(w['loa_low'])} "
         f"hingga {mm(w['loa_high'])} mL), terutama melalui PZ ({mm(vs['pz']['bias'])} mL; "
-        f"{sg(vs['pz']['pct_of_gt'], 1)}%) (Gambar 6). Kekurangan PZ ini lebih besar daripada, "
+        f"{sg(vs['pz']['pct_of_gt'], 1)}%) (Gambar 7). Kekurangan PZ ini lebih besar daripada, "
         f"dan berlawanan arah dengan, selisih antarpembaca "
         f"({sg(r2['vol_PZ_r2_minus_r1']['bias_ml'], 1)} mL), sehingga derau label saja tidak "
         f"mungkin menjelaskannya. Kekurangan ini juga tidak berubah dari model seed-tunggal "
@@ -907,7 +939,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         f"rentang PSA tempat seorang pasien salah diklasifikasikan memiliki median lebar "
         f"{psa['width_median']:.1f} ng/mL (maksimum {psa['width_max']:.1f})."))
     add(("fig", (f"{FIG_J}/jmir_F2_zone_volume_agreement.png",
-        'Gambar 6. Kesepakatan volume zona dan kesalahan densitas PSA pada data uji.')))
+        'Gambar 7. Kesepakatan volume zona dan kesalahan densitas PSA pada data uji.')))
 
     add(("h3", "Pengujian Eksternal"))
     pr, pr1 = nc["primary"], nc1["primary"]
@@ -927,7 +959,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         f"{fx['macro']['n_better']} dari {fx['macro']['n']} kasus; {fp(fx['macro']['p'])}). "
         f"HD95 CG memiliki median "
         f"{mm(es['cg']['hd95_mm']['median'])} mm tetapi rerata {mm(es['cg']['hd95_mm']['mean'])} "
-        f"mm, ekor yang ditimbulkan oleh komponen positif palsu yang jauh. Ekor ini lebih "
+        f"mm, ekor yang ditimbulkan oleh komponen positif palsu yang jauh{' (Gambar 8)' if pc else ''}. Ekor ini lebih "
         f"pendek daripada pada model seed-tunggal, yang reratanya "
         f"{mm(es1['cg']['hd95_mm']['mean'])} mm: kasus di atas 30 mm turun dari "
         f"{e1x['hd95_cg']['n_over_30']} menjadi {e['hd95_cg']['n_over_30']} dari "
@@ -986,7 +1018,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         f"MSD, kedua set anotasi bersesuaian dengan Dice {d3(ov['msd_vs_nci_cg'])} untuk CG dan "
         f"{d3(ov['msd_vs_nci_pz'])} untuk PZ, mendekati nilai antarpembaca Prostate158. Model "
         f"final mencapai {d3(ov['model_vs_nci_cg'])} dan {d3(ov['model_vs_nci_pz'])} terhadap "
-        f"anotasi NCI-ISBI. Berbeda dengan pada data uji, selisihnya terhadap kesepakatan "
+        f"anotasi NCI-ISBI. Berbeda dengan pada data uji, selisih model terhadap kesepakatan "
         f"antaranotator bermakna di luar domain, yaitu {d3(-ov['gap_cg'])} untuk CG dan "
         f"{d3(-ov['gap_pz'])} untuk PZ (keduanya {fp(max(ov['gap_cg_p'], ov['gap_pz_p']))}"
         f"{'' if max(ov['gap_cg_p'], ov['gap_pz_p']) < 0.001 else ' atau lebih kecil'})."))
@@ -1019,7 +1051,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
          ["Dice CG setelah aturan", f"{d3(hd['overall']['dice_after_mean'])} (post hoc)",
           f"{d3(r1['dice_after']['mean'])} ({d3(r1['dice_after']['sd'])})", "—", "—"]])))
     add(("fig", (f"{FIG_J}/jmir_F3_external_validation.png",
-        'Gambar 7. Pengujian eksternal pada PROSTATEx. Batang galat: SB.')))
+        'Gambar 8. Pengujian eksternal pada PROSTATEx. Batang galat: SB.')))
 
     add(("h3", "Ukuran Kelenjar"))
     ge, gi = gs["external"], gs["internal"]
@@ -1168,11 +1200,16 @@ def build(N: dict) -> List[Tuple[str, object]]:
         f"resampling standar akan diubah menjadi penurunan Dice hingga "
         f"{d3(1 - hv['pz_dice_min'])} untuk PZ."))
     add(("p",
-        f"Model 2D final berkinerja mendekati kesepakatan ahli pada data uji: "
+        f"Seberapa efektif 2D U-Net di sini? Pada data uji, model final berkinerja mendekati "
+        f"kesepakatan ahli: "
         f"{cgm['ratio_of_means']*100:.1f}% dan {pzm['ratio_of_means']*100:.1f}% dari Dice "
         f"antarpembaca untuk CG dan PZ, dengan Dice maupun jarak batas yang tidak berbeda "
         f"bermakna dari nilai antarpembaca. Dengan 19 kasus, ini berarti tidak ada selisih yang "
-        f"terdeteksi, bukan bukti ekuivalensi. Intervensi pelatihan berpengaruh lebih kecil "
+        f"terdeteksi, bukan bukti ekuivalensi. Di luar domain, Dice CG tetap di atas 0.80 pada "
+        f"kedua kohort eksternal, dan volumenya mengurutkan pasien menurut densitas PSA sama "
+        f"baiknya dengan volume laporan (lihat di bawah)."))
+    add(("p",
+        f"Intervensi pelatihan berpengaruh lebih kecil "
         f"daripada variasi antarpasien dan kira-kira sebesar variasi antar-seed: "
         f"keempat konfigurasi terentang {d3(N['arm_spread'])} macro Dice dan 3 seed dari 1 "
         f"konfigurasi terentang {d3(sd_['range_2d'])} hingga {d3(sd_['range_25d'])}, "
@@ -1248,6 +1285,14 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "3D dari keluaran per irisan melaporkan pemeriksaan header dan round-trip test tingkat "
         "voxel; yang terakhir hanya memerlukan satu lintasan maju dan balik dari anotasi yang "
         "sudah ada."))
+    add(("p",
+        f"Studi terpublikasi jarang menampilkan hasil rekonstruksinya. Dalam pembacaan post hoc "
+        f"atas {lit['n']} studi yang sama, 2 studi menampilkan segmentasinya dalam 3D, "
+        f"keduanya sebagai render kualitatif di samping irisan [@rezaeijo,jacobson], dan tidak "
+        f"satu pun menyebutkan cara volumenya disusun. Render tidak dapat mengungkap volume "
+        f"yang tercermin, karena kelenjar yang tercermin tetap tampak wajar; render baru "
+        f"menjadi bukti bila digambar dalam koordinat pemindai dari volume yang telah lulus "
+        f"kedua pemeriksaan, seperti pada Gambar 6."))
 
     add(("h3", "Implikasi Klinis"))
     pzb, pzb1 = vs["pz"]["bias"], one["vol_s"]["pz"]["bias"]
@@ -1356,7 +1401,10 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "Hanya gabungan keduanya yang mendeteksi setiap kesalahan yang merusak pada 4 kohort "
         "publik, dan terlihat atau tidaknya suatu kesalahan bergantung pada orientasi "
         "penyimpanan data. Ensemble 3 seed dari 2D U-Net menyegmentasi kedua zona tanpa selisih "
-        "yang terdeteksi dari kesepakatan ahli pada data uji yang kecil, sementara selisih "
+        "yang terdeteksi dari kesepakatan ahli pada data uji yang kecil, dengan "
+        f"{r2['dice_CG_model_minus_interreader']['ratio_of_means']*100:.1f}% (CG) dan "
+        f"{r2['dice_PZ_model_minus_interreader']['ratio_of_means']*100:.1f}% (PZ) dari Dice "
+        "antarpembaca, sementara selisih "
         "antarkonfigurasi pelatihan kira-kira sebesar selisih antar-seed, dan masukan "
         "2.5D tidak memberi manfaat. Aturan connected-component yang ditetapkan "
         "sebelumnya menghilangkan sebagian besar kesalahan batas eksternal. Studi yang "
@@ -1461,11 +1509,18 @@ def build(N: dict) -> List[Tuple[str, object]]:
         4: "CG: central gland; LAS/LPS/RAS: konvensi orientasi; MSD: Medical Segmentation "
            "Decathlon; PZ: peripheral zone.",
         5: "CG: central gland; PZ: peripheral zone.",
-        6: "PSA: prostate-specific antigen.",
-        7: "CG: central gland; HD95: jarak Hausdorff persentil ke-95; PZ: peripheral zone.",
+        6: "CG: central gland; PZ: peripheral zone.",
+        7: "PSA: prostate-specific antigen.",
+        8: "CG: central gland; HD95: jarak Hausdorff persentil ke-95; PZ: peripheral zone.",
     }
     for i, (k, v) in enumerate(B):
         if k == "fig":
             n = int(v[1].split(".")[0].split()[-1])
             B[i] = (k, (v[0], f"{v[1]} {tails[n]}"))
+    if pc:
+        B = reorder_back_matter(B, [
+            "Ucapan Terima Kasih", "Pendanaan", "Konflik Kepentingan", "Ketersediaan Data",
+            "Ketersediaan Kode", "Kontribusi Penulis", "Singkatan",
+            "Lampiran Multimedia 1", "Lampiran Multimedia 2", "Lampiran Multimedia 3",
+            "Lampiran Multimedia 4", "Lampiran Multimedia 5", "Daftar Pustaka"])
     return B

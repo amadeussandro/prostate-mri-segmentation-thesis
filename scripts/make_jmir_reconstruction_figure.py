@@ -20,6 +20,10 @@ OUT = os.path.join(PROJECT, os.environ.get("JMIR_FIG_OUT", "results/figures_jmir
 SRC_RQ2 = os.environ.get("JMIR_FIG_SRC", "results/figures_rq2")
 INK, MUTED, EDGE = "#1f2933", "#52606d", "#3e4c59"
 FILL = {"data": "#dceaf7", "step": "#f5f7fa", "chk": "#e3f1e6", "l3": "#fdf0dc"}
+MONO = bool(os.environ.get("JMIR_FIG_MONO"))   # v12: black and white, as the supervisor asked
+if MONO:
+    INK = MUTED = EDGE = "#000000"
+    FILL = {k: "#ffffff" for k in FILL}
 
 
 def box(ax, x, y, w, h, title, body, kind="step"):
@@ -103,6 +107,62 @@ def unet_without_title() -> str:
     return out
 
 
+def unet_mono() -> str:
+    """Figure 2 redrawn in black and white (v12): same architecture as fig_arsitektur_unet."""
+    fig = plt.figure(figsize=(9.2, 5.0), dpi=200)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    bw, bh = 0.062, 0.13
+
+    def node(x, y, label, name, lw=1.0):
+        ax.add_patch(FancyBboxPatch((x - bw / 2, y - bh / 2), bw, bh,
+                                    boxstyle="square,pad=0", fc="white", ec="black", lw=lw))
+        ax.text(x, y, label, ha="center", va="center", fontsize=11, fontweight="bold")
+        ax.text(x, y - bh / 2 - 0.025, name, ha="center", va="top", fontsize=9)
+        return x, y
+
+    def line(a, b, ls="-", rad=0.0):
+        ax.annotate("", xy=b, xytext=a,
+                    arrowprops=dict(arrowstyle="-|>", color="black", lw=1.1, ls=ls,
+                                    shrinkA=0, shrinkB=0,
+                                    connectionstyle=f"arc3,rad={rad}"))
+
+    xs_e = [0.17, 0.25, 0.33, 0.41]
+    xs_d = [0.81, 0.73, 0.65, 0.57]
+    ys = [0.80, 0.65, 0.50, 0.35]
+    ch = [32, 64, 128, 256]
+    enc = [node(x, y, str(c), f"enc{i + 1}") for i, (x, y, c) in enumerate(zip(xs_e, ys, ch))]
+    bott = node(0.49, 0.235, "512", "bottleneck + dropout", lw=2.0)
+    dec = [node(x, y, str(c), f"dec{i + 1}") for i, (x, y, c) in enumerate(zip(xs_d, ys, ch))]
+    for (x, y, t, n) in [(0.06, 0.80, "Input", "T2W\n(1 × H × W)"),
+                         (0.93, 0.80, "Output", "bg / CG / PZ\n(3 × H × W)")]:
+        ax.add_patch(FancyBboxPatch((x - 0.05, y - 0.08), 0.10, 0.16, boxstyle="square,pad=0",
+                                    fc="white", ec="black", lw=1.6))
+        ax.text(x, y + 0.035, t, ha="center", va="center", fontsize=10.5, fontweight="bold")
+        ax.text(x, y - 0.03, n, ha="center", va="center", fontsize=8.5, linespacing=1.3)
+    line((0.11, 0.80), (xs_e[0] - bw / 2, 0.80))
+    line((xs_d[0] + bw / 2, 0.80), (0.88, 0.80))
+    chain = enc + [bott]
+    for a, b in zip(chain, chain[1:]):
+        line((a[0] + bw / 2 * 0.6, a[1] - bh / 2), (b[0] - bw / 2 * 0.6, b[1] + bh / 2))
+    chain = [bott] + dec[::-1]
+    for a, b in zip(chain, chain[1:]):
+        line((a[0] + bw / 2 * 0.6, a[1] + bh / 2), (b[0] - bw / 2 * 0.6, b[1] - bh / 2))
+    for e, d, rad in zip(enc, dec, (-0.12, -0.16, -0.22, -0.35)):
+        line((e[0], e[1] + bh / 2), (d[0], d[1] + bh / 2), ls="--", rad=rad)
+    ax.text(0.5, 0.06, "Solid, descending: ConvBlock + MaxPool 2×2   |   "
+                        "solid, ascending: ConvTranspose 2×2 + ConvBlock   |   "
+                        "dashed: skip connection (concatenation)", ha="center", fontsize=8.5)
+    ax.text(0.5, 0.02, "ConvBlock = [Conv2d 3×3 → BatchNorm2d → ReLU] ×2   |   "
+                       "head: Conv2d 1×1, 3 classes", ha="center", fontsize=8.5)
+    out = os.path.join(OUT, "F2_unet.png")
+    fig.savefig(out, dpi=200, facecolor="white")
+    plt.close(fig)
+    return out
+
+
 def strip_embedded_text() -> list:
     """Remove titles and footnotes drawn into result figures; JMIR puts them in captions.
 
@@ -125,6 +185,9 @@ def strip_embedded_text() -> list:
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     print("wrote", reconstruction())
+    if MONO:   # v12: only the diagrams change; result figures stay where they are
+        print("wrote", unet_mono())
+        raise SystemExit
     print("wrote", unet_without_title())
     for p in strip_embedded_text():
         print("wrote", p)

@@ -433,7 +433,7 @@ def appendix_literature(out: str) -> None:
     d.save(out)
 
 
-def appendix_supplementary(out: str, template: str) -> None:
+def appendix_supplementary(out: str, template: str, compact: bool = False) -> None:
     """The supplementary material of the earlier extended manuscript, unchanged in content."""
     import manuscript_content_en as old
     from manuscript_numbers import all_numbers, extended
@@ -449,6 +449,12 @@ def appendix_supplementary(out: str, template: str) -> None:
                  "S6 report sample SDs.")
     blocks = [("title", "Multimedia Appendix 3. Supplementary Results"), note] + blocks
     blocks += final_model_section()
+    if compact:   # v11: the sentences moved out of the main text, verbatim
+        import manuscript_compact_jmir as mc
+        import manuscript_content_en_jmir as content
+        from manuscript_numbers_jmir import jmir_numbers
+        _, moved = mc.compact(content.build(jmir_numbers(picai=True)), "en")
+        blocks += mc.appendix_blocks(moved, "en")
     blocks, _ = resolve_citations(blocks, old.REFERENCES)
     render(blocks, out, template)
     strip_orphan_media(out)
@@ -537,6 +543,8 @@ def main() -> None:
     ap.add_argument("--template", required=True)
     ap.add_argument("--picai", action="store_true",
                     help="v10: add the PI-CAI analysis (Appendix 5, CLAIM rows, cover letter, Figure 1)")
+    ap.add_argument("--compact", action="store_true",
+                    help="v11 and later: add the sentences moved from the main text to Appendix 3")
     a = ap.parse_args()
     out = os.path.join(a.journal_dir, f"JMIR_submission_{a.tag}")
     if a.picai and os.path.exists(out):
@@ -545,7 +553,8 @@ def main() -> None:
     import manuscript_content_en_jmir as content
     appendix_claim(os.path.join(out, "Multimedia_Appendix_1_CLAIM2024_mapping.docx"), a.picai)
     appendix_prespec(os.path.join(out, "Multimedia_Appendix_2_prespecification.docx"))
-    appendix_supplementary(os.path.join(out, "Multimedia_Appendix_3_supplementary.docx"), a.template)
+    appendix_supplementary(os.path.join(out, "Multimedia_Appendix_3_supplementary.docx"), a.template,
+                           a.compact and a.picai)
     appendix_literature(os.path.join(out, "Multimedia_Appendix_4_literature_audit.docx"))
     if a.picai:
         print("  " + os.path.basename(appendix_picai(

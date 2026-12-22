@@ -34,6 +34,7 @@ FIG_RQ2 = "results/figures_rq2"
 FIG_SUP = "results/figures_supervisor"
 FIG_J = "results/figures_jmir_final"   # figures regenerated for the final model
 FIG_J10 = "results/figures_jmir_v10"   # v10: the workflow figure with the PI-CAI box
+FIG_V12 = "results/figures_jmir_v12"   # v12: black-and-white diagrams and the 3D rendering
 
 
 def fp(p: float) -> str:
@@ -78,6 +79,22 @@ def msd(d: dict, f=d3) -> str:
     return f"{f(d['mean'])} ({f(d['sd'])})"
 
 
+def reorder_back_matter(B, order):
+    """Put the closing sections in the order the journal asks for (v10).
+
+    JMIR Formative Research: Acknowledgments, Funding, Conflicts of Interest, Data
+    Availability, Authors' Contributions, Abbreviations, Multimedia Appendix, References.
+    A section is its h2 block and everything up to the next h2.
+    """
+    starts = [i for i, (k, _) in enumerate(B) if k == "h2"]
+    sect = {B[i][1]: B[i:j] for i, j in zip(starts, starts[1:] + [len(B)])}
+    first = min(i for i in starts if B[i][1] in order)
+    tail = [h for h in (B[i][1] for i in starts if i >= first)]
+    if sorted(tail) != sorted(order):
+        raise RuntimeError(f"closing sections changed: {sorted(set(tail) ^ set(order))}")
+    return B[:first] + [b for h in order for b in sect[h]]
+
+
 def pend(what: str) -> str:
     """A visible marker for a PI-CAI number that does not exist yet (draft builds only)."""
     return f"[[PENDING: {what}]]"
@@ -114,6 +131,10 @@ def build(N: dict) -> List[Tuple[str, object]]:
     t_e1b = tost["test_E1_minus_baseline"]
     dec = nc["decision"]["rules"]
     lit = N["lit"]
+    import json as _json
+    import os as _os
+    rd = _json.load(open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                                       FIG_V12, "F6_3d_render.json"), encoding="utf8"))
     lit_space = {k: v for k, v in lit["space"].items() if k != "not stated"}
     if not (lit["reasm_yes"] == 0 and lit["inv_yes"] == 0 and lit["geo_k"] == 0
             and list(lit_space) == ["resampled or preprocessed grid"] and lit_space[
@@ -149,8 +170,8 @@ def build(N: dict) -> List[Tuple[str, object]]:
                  f"rose ({rc['model']['sensitivity']:.2f} vs {rc['report']['sensitivity']:.2f}) and "
                  f"specificity fell ({rc['model']['specificity']:.2f} vs "
                  f"{rc['report']['specificity']:.2f}).")
-        abs_c = (" PSA density from the model's volume ranked patients as well as that from "
-                 "reported volumes, but its thresholds cannot be transferred unchanged.")
+        abs_c = (" Model-based PSA density ranked patients as well as report-based PSA density, "
+                 "but thresholds do not transfer unchanged.")
 
     # ------------------------------------------------------------------ front
     add(("h2", "Original Paper"))
@@ -225,47 +246,50 @@ def build(N: dict) -> List[Tuple[str, object]]:
         # replaces it. Without PI-CAI the v9 abstract stays as it was.
         short = {
             "Background":
-                "Two-dimensional (2D) networks remain practical for prostate magnetic resonance "
-                "imaging (MRI), whose slices are thick. Their slice-wise output must be "
-                "reassembled into a 3D volume, a routine step whose errors can be silent: a "
-                "volume can carry a valid header and still be mirrored or misplaced.",
+                "Prostate cancer caused almost 1.5 million new cases and 397,000 deaths in 2022. "
+                "Two-dimensional (2D) networks suit prostate magnetic resonance imaging (MRI), "
+                "whose slices are thick, but their output must be reassembled into a 3D volume, "
+                "a routine step whose errors can be silent: a volume can carry a valid header "
+                "and still be mirrored or misplaced.",
             "Objective":
-                "To develop a 2D U-Net for the central gland (CG) and peripheral zone (PZ), to "
-                "reconstruct and verify its output in the original 3D voxel space, to measure "
-                "which check detects which reconstruction error, and to test its volumes for "
-                "prostate-specific antigen (PSA) density.",
+                "To develop a 2D U-Net for the central gland (CG) and peripheral zone (PZ) and "
+                "compare it with expert agreement, to reconstruct and verify its output in 3D, "
+                "to measure which check detects which reconstruction error, and to test its "
+                "volumes for prostate-specific antigen (PSA) density.",
             "Methods":
                 f"Four training configurations were compared on Prostate158 (119 training, 20 "
-                f"validation, 19 test examinations); under a prespecified rule, the selected one "
-                f"was replicated with {len(sd_['seed_list'])} seeds, with and without 2.5D input, "
-                f"and a flip-averaged ensemble was frozen as the final model. Reconstruction was "
-                f"verified by a header-based geometry check and a model-free round-trip test. Six "
+                f"validation, 19 test examinations); the selected one was replicated with "
+                f"{len(sd_['seed_list'])} seeds under a prespecified rule, and a flip-averaged "
+                f"ensemble was frozen. The volume was "
+                f"rebuilt by writing each slice to its stored index, inverting preprocessing, and "
+                f"restoring the source geometry, then verified by a header-based geometry check "
+                f"and a model-free round-trip test. Six "
                 f"reconstruction faults were injected into {mf['v0_n']} reference segmentations "
                 f"from 4 public cohorts. The model was compared with a second expert reader and "
-                f"applied to PROSTATEx (n={e['n_cases']}) and NCI-ISBI 2013 (n={nc['n']}). In a "
-                f"further prespecified analysis on PI-CAI (n={pp['n']:,}), PSA density from the "
-                f"model's whole-gland volume was compared with PSA density from the reported "
-                f"volume for detecting clinically significant cancer (noninferiority margin "
-                f"{mgn} in area under the curve [AUC]).",
+                f"applied to PROSTATEx (n={e['n_cases']}) and NCI-ISBI 2013 (n={nc['n']}). On "
+                f"PI-CAI (n={pp['n']:,}), a prespecified analysis compared PSA density from the "
+                f"model's whole-gland volume with that from the reported volume for detecting "
+                f"clinically significant cancer (noninferiority margin {mgn} in area under the "
+                f"curve [AUC]).",
             "Results":
                 f"The correct pipeline restored all {mf['v0_n']} references exactly. Of "
                 f"{mf['n_damaged']:,} damaged reconstructions, the geometry check flagged "
                 f"{mf['damaged_caught_L1']:,} and the round-trip test "
                 f"{mf['damaged_caught_L2']:,}; together they flagged all, with no false flags. "
-                f"Omitting reorientation caused no damage in one cohort but reduced CG Dice to "
+                f"Missing reorientation was harmless in one cohort but reduced CG Dice to "
                 f"{d3(nci['V1_no_reorientation']['dice_CG'])} in another. On the held-out set, "
                 f"Dice was {d3(cg['dice']['mean'])} (95% CI {d3(cg['dice']['ci_low'])}-"
                 f"{d3(cg['dice']['ci_high'])}) for the CG and {d3(pz['dice']['mean'])} "
                 f"({d3(pz['dice']['ci_low'])}-{d3(pz['dice']['ci_high'])}) for the PZ, against "
                 f"inter-reader Dice of {d3(r2['dice_CG_r1_vs_r2']['mean'])} and "
-                f"{d3(r2['dice_PZ_r1_vs_r2']['mean'])}. The range across training configurations "
-                f"({d3(N['arm_spread'])}) was similar to that across seeds "
-                f"({d3(sd_['range_2d'])}), and 2.5D input did not help. On NCI-ISBI 2013, a "
+                f"{d3(r2['dice_PZ_r1_vs_r2']['mean'])}, that is, "
+                f"{r2['dice_CG_model_minus_interreader']['ratio_of_means']*100:.1f}% and "
+                f"{r2['dice_PZ_model_minus_interreader']['ratio_of_means']*100:.1f}% of expert "
+                f"agreement. On NCI-ISBI 2013, a "
                 f"prespecified connected-component rule reduced CG 95th-percentile Hausdorff "
                 f"distance from {mm(nc1['primary']['cg_hd95_none']['mean'])} to "
                 f"{mm(nc1['secondary']['R1']['cg']['hd95_after']['mean'])} mm "
-                f"({fp(nc1['secondary']['R1']['cg']['hd95']['wilcoxon_p'])}) in its confirmatory "
-                f"test." + abs_r,
+                f"({fp(nc1['secondary']['R1']['cg']['hd95']['wilcoxon_p'])})." + abs_r,
             "Conclusions":
                 "A header check and a voxel-level round-trip test detect different "
                 "reconstruction errors, and only their combination caught every damaging fault. "
@@ -276,12 +300,14 @@ def build(N: dict) -> List[Tuple[str, object]]:
         B[:] = [(k, (v[0], short[v[0]])) if k == "abs" and v[0] in short else (k, v) for k, v in B]
         n_abs = sum(len(t.split()) for t in short.values())
         if n_abs > 450:
-            raise RuntimeError(f"abstract has {n_abs} words; JMIR allows 450")
+            raise RuntimeError(f"abstract has {n_abs} words; JMIR allows 450: "
+                               f"{ {k: len(t.split()) for k, t in short.items()} }")
 
     # ----------------------------------------------------------- introduction
     add(("h2", "Introduction"))
     add(("p",
-        "Prostate cancer is the second most frequently diagnosed cancer in men worldwide [@sung]. "
+        "Prostate cancer is the second most frequently diagnosed cancer in men worldwide, with "
+        "almost 1.5 million new cases and 397,000 deaths in 2022 [@sung]. "
         "Multiparametric MRI is central to its detection and staging, and structured reporting "
         "organizes interpretation around the zonal anatomy of the gland [@turkbey,weinreb]. The "
         "PZ and the CG, which comprises the transition and central zones [@mcneal], differ in "
@@ -308,7 +334,10 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "milliliters. Tools for reporting and appraising studies of artificial "
         "intelligence are numerous, with 46 identified by a recent scoping review [@cabello]. The guidelines "
         "most relevant here ask authors to describe preprocessing and to share code "
-        "[@claim,tripod_ai], but they do not ask how a reconstructed volume was verified."))
+        "[@claim,tripod_ai], but they do not ask how a reconstructed volume was verified. The "
+        f"gap shows in published work: in the audit reported below, none of {lit['n']} 2D or "
+        "2.5D prostate segmentation studies described how its slice outputs were reassembled "
+        "into a volume, and none reported a check of the result."))
     add(("p",
         "What is missing is evidence about which verification actually detects which error, and "
         "whether that answer holds across datasets. This study had 2 aims. The first was to "
@@ -370,7 +399,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "evaluated on the held-out set, so it is a prespecified revision and not part of the "
         "original protocol. Where an analysis was first run with the single-seed model, its "
         "result is reported alongside that of the final model."))
-    add(("fig", (f"{FIG_J10 if pc else FIG_J}/F1_workflow.png",
+    add(("fig", (f"{FIG_V12}/F1_workflow.png",
         'Figure 1. Study workflow and case counts.')))
 
     add(("h3", "Data Sources"))
@@ -448,7 +477,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "architecture was chosen deliberately: self-configuring pipelines show that an "
         "unmodified U-Net remains competitive [@isensee], and a novel architecture would "
         "confound the reconstruction analysis with model design."))
-    add(("fig", (f"{FIG_J}/F2_unet.png",
+    add(("fig", (f"{FIG_V12}/F2_unet.png",
         'Figure 2. The 2D U-Net architecture (dashed lines: skip connections).')))
     add(("p",
         "Four configurations were trained, each differing from its comparator in 1 factor: a "
@@ -489,11 +518,17 @@ def build(N: dict) -> List[Tuple[str, object]]:
 
     add(("h3", "3D Reconstruction and Verification"))
     add(("p",
-        "Each predicted slice was written back to the axial index it carried, never in "
-        "loader order; a missing or duplicated index raised an error. The volume was then "
-        "inverse-transformed through the preprocessing chain in reverse order with "
-        "nearest-neighbor interpolation and written as NIfTI with the source affine and spacing "
-        "(Figure 3). Four checks were defined, at 3 levels."))
+        "The 3D segmentation was built from the slice-wise predictions in 4 steps (Figure 3). "
+        "First, each predicted slice was written back to the axial index it carried, never in "
+        "loader order; a missing or duplicated index raised an error. Second, the in-plane "
+        "padding or cropping was undone with the offsets stored for that case. Third, the "
+        "reorientation was inverted, which returns the array to the orientation in which the "
+        "source was stored. Fourth, the volume was written as NIfTI with the source affine and "
+        "voxel spacing. Every step moves voxels without interpolating them, so labels are "
+        "never blended. Zone volumes were computed from the written file. For display, the "
+        "surface of each zone was extracted with the marching cubes algorithm [@lorensen] and "
+        "drawn in scanner coordinates, so that the rendering shows the volume exactly where "
+        "the file places it. Four checks of the result were defined, at 3 levels."))
     add(("p",
         "Level 1, the geometry check, reads the written file's own header and compares array "
         "shape, affine, voxel spacing, orientation codes, and label set with the source. Level "
@@ -506,7 +541,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "centroid in scanner coordinates, and the gland must occupy a contiguous run of slices "
         "with its in-plane centroid moving no more than 15 mm between adjacent slices. Both "
         "thresholds were fixed before any fault-injection result was read."))
-    add(("fig", (f"{FIG_J}/F3_reconstruction_verification.png",
+    add(("fig", (f"{FIG_V12}/F3_reconstruction_verification.png",
         'Figure 3. Reconstruction pipeline and the 3 verification levels.')))
 
     add(("h3", "Fault-Injection Experiment"))
@@ -666,7 +701,8 @@ def build(N: dict) -> List[Tuple[str, object]]:
            f"All other analyses ran on a CPU with Python " if pc else
            f"used a single NVIDIA Tesla T4 GPU; all other analyses ran on a CPU with Python ") +
         f"(version 3.13; Python Software Foundation), PyTorch (version 2.14; Linux Foundation), "
-        f"NiBabel (version 5.4), SimpleITK (version 2.4), and SciPy (version 1.18)."))
+        f"NiBabel (version 5.4), SimpleITK (version 2.4), SciPy (version 1.18), and "
+        f"scikit-image (version 0.26)."))
 
     # ---------------------------------------------------------------- results
     add(("h2", "Results"))
@@ -900,6 +936,17 @@ def build(N: dict) -> List[Tuple[str, object]]:
         'Figure 4. Share of damaged cases flagged by each check, per fault and cohort. Hatched: the fault left the reconstruction unchanged (no damage).')))
     add(("fig", (f"{FIG_J}/jmir_F4_mirrored_volume_passes.png",
         'Figure 5. Correct reconstruction (top) and a mirrored one that still passes every header check (bottom).')))
+    rv = rd["volume_ml"]
+    add(("p",
+        f"Figure 6 shows a verified reconstruction as a 3D object, for the held-out case whose "
+        f"macro Dice was the median of the {g['n']} (case {rd['case']}, macro Dice "
+        f"{d3(rd['macro_dice'])}). The model's surfaces lie where the expert's do in scanner "
+        f"coordinates, with the PZ wrapped around the back of the CG, and both zones are smaller "
+        f"(CG {rv['model']['CG']:.1f} vs {rv['reference']['CG']:.1f} mL; PZ "
+        f"{rv['model']['PZ']:.1f} vs {rv['reference']['PZ']:.1f} mL), in line with the volume "
+        f"shortfall reported below."))
+    add(("fig", (f"{FIG_V12}/F6_3d_render.png",
+        'Figure 6. Surface rendering of the expert annotation (A, B) and the reconstructed model output (C, D) for the held-out case with the median macro Dice, seen from behind (A, C) and from the left posterior oblique (B, D) in scanner coordinates. Surfaces are smoothed for display; volumes are computed from the unsmoothed voxels.')))
 
     add(("h3", "Zone Volumes and PSA Density"))
     w = vs["whole"]
@@ -907,7 +954,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         f"The model underestimated whole-gland volume by {mm(-w['bias'])} mL "
         f"({abs(w['pct_of_gt']):.1f}% of the reference; 95% limits of agreement "
         f"{mm(w['loa_low'])} to {mm(w['loa_high'])} mL), mostly through the PZ "
-        f"({mm(vs['pz']['bias'])} mL; {sg(vs['pz']['pct_of_gt'], 1)}%) (Figure 6). This PZ "
+        f"({mm(vs['pz']['bias'])} mL; {sg(vs['pz']['pct_of_gt'], 1)}%) (Figure 7). This PZ "
         f"shortfall is larger than, and opposite in sign to, the difference between readers "
         f"({sg(r2['vol_PZ_r2_minus_r1']['bias_ml'], 1)} mL), so label noise alone is unlikely to "
         f"explain it. It was also unchanged from the single-seed model "
@@ -920,7 +967,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         f"PSA window within which a patient was misclassified had a median width of "
         f"{psa['width_median']:.1f} ng/mL (maximum {psa['width_max']:.1f})."))
     add(("fig", (f"{FIG_J}/jmir_F2_zone_volume_agreement.png",
-        'Figure 6. Zone-volume agreement and PSA density error on the held-out set.')))
+        'Figure 7. Zone-volume agreement and PSA density error on the held-out set.')))
 
     add(("h3", "External Testing"))
     pr, pr1 = nc["primary"], nc1["primary"]
@@ -940,7 +987,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         f"{fx['macro']['n']} cases; {fp(fx['macro']['p'])}). CG HD95 had a median of "
         f"{mm(es['cg']['hd95_mm']['median'])} mm but a "
         f"mean of {mm(es['cg']['hd95_mm']['mean'])} mm, a tail produced by distant "
-        f"false-positive components. The tail was shorter than with the single-seed model, for "
+        f"false-positive components{' (Figure 8)' if pc else ''}. The tail was shorter than with the single-seed model, for "
         f"which the mean was {mm(es1['cg']['hd95_mm']['mean'])} mm: cases above 30 mm fell from "
         f"{e1x['hd95_cg']['n_over_30']} to {e['hd95_cg']['n_over_30']} of {e['n_cases']}. "
         f"All {e['n_cases']} reconstructions passed the geometry "
@@ -996,7 +1043,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         f"MSD, the 2 annotation sets agreed with Dice {d3(ov['msd_vs_nci_cg'])} for the CG and "
         f"{d3(ov['msd_vs_nci_pz'])} for the PZ, close to the Prostate158 inter-reader values. "
         f"The final model reached {d3(ov['model_vs_nci_cg'])} and {d3(ov['model_vs_nci_pz'])} "
-        f"against the NCI-ISBI annotation. Unlike on the held-out set, its gap to "
+        f"against the NCI-ISBI annotation. Unlike on the held-out set, the model's gap to "
         f"inter-annotator agreement was significant out of "
         f"domain, at {d3(-ov['gap_cg'])} for the CG and {d3(-ov['gap_pz'])} for the PZ (both "
         f"{fp(max(ov['gap_cg_p'], ov['gap_pz_p']))}"
@@ -1028,7 +1075,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
          ["CG Dice after the rule", f"{d3(hd['overall']['dice_after_mean'])} (post hoc)",
           f"{d3(r1['dice_after']['mean'])} ({d3(r1['dice_after']['sd'])})", "—", "—"]])))
     add(("fig", (f"{FIG_J}/jmir_F3_external_validation.png",
-        'Figure 7. External testing on PROSTATEx. Error bars: SD.')))
+        'Figure 8. External testing on PROSTATEx. Error bars: SD.')))
 
     add(("h3", "Gland Size"))
     add(("p",
@@ -1170,12 +1217,17 @@ def build(N: dict) -> List[Tuple[str, object]]:
         f"half-voxel origin convention that a standard resampling would have turned into a "
         f"Dice loss of up to {d3(1 - hv['pz_dice_min'])} for the PZ."))
     add(("p",
-        f"The final 2D model performed close to expert agreement on the held-out set: "
+        f"How effective is a 2D U-Net here? On the held-out set, the final model performed "
+        f"close to expert agreement: "
         f"{r2['dice_CG_model_minus_interreader']['ratio_of_means']*100:.1f}% and "
         f"{r2['dice_PZ_model_minus_interreader']['ratio_of_means']*100:.1f}% of inter-reader "
         f"Dice for the CG and PZ, with neither Dice nor boundary distance significantly "
         f"different from the values between readers. With 19 cases, this is an absence of a "
-        f"detected difference, not a demonstration of equivalence. Training interventions "
+        f"detected difference, not a demonstration of equivalence. Out of domain it kept CG "
+        f"Dice above 0.80 in both external cohorts, and its volumes ranked patients by PSA "
+        f"density as well as reported volumes did (see below)."))
+    add(("p",
+        f"Training interventions "
         f"mattered less than the variation between "
         f"patients and about as much as the variation between seeds: the 4 configurations "
         f"spanned {d3(N['arm_spread'])} macro Dice and 3 seeds of 1 configuration spanned "
@@ -1247,6 +1299,13 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "deriving 3D results from slice-wise output report both a header check and a "
         "voxel-level round-trip test; the latter costs a single forward and inverse pass of an "
         "existing annotation."))
+    add(("p",
+        f"Published studies rarely show the reconstruction itself. In a post hoc reading of "
+        f"the same {lit['n']} studies, 2 displayed their segmentation in 3D, both as a "
+        f"qualitative rendering beside the slices [@rezaeijo,jacobson], and neither stated how "
+        f"the volume was assembled. A rendering cannot reveal a mirrored volume, because a "
+        f"mirrored gland looks plausible; it becomes evidence only when it is drawn in scanner "
+        f"coordinates from a volume that has passed both checks, as in Figure 6."))
 
     add(("h3", "Clinical Implications"))
     pzb, pzb1 = vs["pz"]["bias"], one["vol_s"]["pz"]["bias"]
@@ -1350,8 +1409,10 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "missed a different class of failure. Only their combination detected every damaging "
         "fault across 4 public cohorts, and whether a fault was observable at all depended on "
         "the orientation in which the data were stored. An ensemble of 3 seeds of the 2D U-Net "
-        "segmented both zones without a detected difference from expert agreement on a small "
-        "held-out set, while differences between training configurations were about as large "
+        f"segmented both zones without a detected difference from expert agreement on a small "
+        f"held-out set, reaching {r2['dice_CG_model_minus_interreader']['ratio_of_means']*100:.1f}% "
+        f"(CG) and {r2['dice_PZ_model_minus_interreader']['ratio_of_means']*100:.1f}% (PZ) of "
+        f"inter-reader Dice, while differences between training configurations were about as large "
         "as differences between seeds, and 2.5D input gave no benefit. A prespecified "
         "connected-component rule removed most of the external boundary error. Studies that "
         "derive 3D results from 2D segmentation should report both verification checks and "
@@ -1457,14 +1518,21 @@ def build(N: dict) -> List[Tuple[str, object]]:
         4: "CG: central gland; LAS/LPS/RAS: orientation conventions; MSD: Medical Segmentation "
            "Decathlon; PZ: peripheral zone.",
         5: "CG: central gland; PZ: peripheral zone.",
-        6: "PSA: prostate-specific antigen.",
-        7: "CG: central gland; HD95: 95th-percentile Hausdorff distance; PZ: peripheral zone.",
+        6: "CG: central gland; PZ: peripheral zone.",
+        7: "PSA: prostate-specific antigen.",
+        8: "CG: central gland; HD95: 95th-percentile Hausdorff distance; PZ: peripheral zone.",
     }
     for i, (k, v) in enumerate(B):
         if k == "fig":
             n = int(v[1].split(".")[0].split()[-1])
             if n in tails:
                 B[i] = (k, (v[0], f"{v[1]} {tails[n]}"))
+    if pc:
+        B = reorder_back_matter(B, [
+            "Acknowledgments", "Funding", "Conflicts of Interest", "Data Availability",
+            "Code Availability", "Authors' Contributions", "Abbreviations",
+            "Multimedia Appendix 1", "Multimedia Appendix 2", "Multimedia Appendix 3",
+            "Multimedia Appendix 4", "Multimedia Appendix 5", "References"])
     return B
 
 
@@ -1476,6 +1544,9 @@ _KEEP = ["sung", "turkbey", "weinreb", "mcneal", "ronneberger", "isensee", "litj
          "monai", "yamagishi"]
 # JMIR reference style: sentence-case titles, [doi] and [Medline] tags.
 REFERENCES = {
+    "lorensen": "Lorensen WE, Cline HE. Marching cubes: a high resolution 3D surface construction algorithm. Comput Graph 1987 Jul;21(4):163-169. [doi: 10.1145/37402.37422]",
+    "rezaeijo": "Rezaeijo SM, Jafarpoor Nesheli S, Fatan Serj M, Tahmasebi Birgani MJ. Segmentation of the prostate, its zones, anterior fibromuscular stroma, and urethra on the MRIs and multimodality image fusion using U-Net model. Quant Imaging Med Surg 2022 Oct;12(10):4786-4804. [doi: 10.21037/qims-22-115] [Medline: 36185056]",
+    "jacobson": "Jacobson LEO, Bader-El-Den M, Maurya L, Hopgood AA, Tamma V, Masum SK, et al. Prostate MR image segmentation using a multi-stage network approach. Int Urol Nephrol 2026;58(4):1201-1229. [doi: 10.1007/s11255-025-04763-0] [Medline: 40911178]",
     "sung": "Bray F, Laversanne M, Sung H, Ferlay J, Siegel RL, Soerjomataram I, et al. Global cancer statistics 2022: GLOBOCAN estimates of incidence and mortality worldwide for 36 cancers in 185 countries. CA Cancer J Clin 2024 May;74(3):229-263. [doi: 10.3322/caac.21834] [Medline: 38572751]",
     "zhang25d": "Zhang Y, Liao Q, Ding L, Zhang J. Bridging 2D and 3D segmentation networks for computation-efficient volumetric medical image segmentation: an empirical study of 2.5D solutions. Comput Med Imaging Graph 2022 Jul;99:102088. [doi: 10.1016/j.compmedimag.2022.102088] [Medline: 35780703]",
     "hung_catnet": "Hung ALY, Zheng H, Miao Q, Raman SS, Terzopoulos D, Sung K. CAT-Net: a cross-slice attention transformer model for prostate zonal segmentation in MRI. IEEE Trans Med Imaging 2023 Jan;42(1):291-303. [doi: 10.1109/TMI.2022.3211764] [Medline: 36194719]",

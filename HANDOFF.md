@@ -917,3 +917,28 @@ before any PI-CAI file was downloaded; erratum 2026-11-12). Nothing is committed
   e82587 by Pak David and Pak Moeljono). APF listed as 2500 USD on acceptance (check before
   submitting). The v10 cover letter names it; pack: `Journal-JMIR/JMIR_submission_131126-v10`,
   built with `build_jmir_submission_pack.py --picai`.
+- Compact version (v11, 2026-11-14): `build_manuscript.py --jmir --picai --compact` moves 53 whole
+  sentences (about 1,190 words in English) from the main text to a new section of Multimedia
+  Appendix 3, verbatim (`scripts/manuscript_compact_jmir.py`; positions per language; a sentence with
+  a citation may not be moved). Main text about 7,990 -> 6,830 words including captions. The Gland
+  Size subsection is in the appendix. v10 (full) is kept; both are in Journal-JMIR, packs
+  `JMIR_submission_131126-v10` and `JMIR_submission_141126-v11`. From v10 on, the closing sections
+  follow the journal's order and Figure 7 is cited in the body. Which version is submitted is the
+  supervisor's choice.
+- v12 (2026-12-22) answers Bu Eunike's 4 comments of 2026-11-06 on "DRAFT JURNAL 61126" (read from
+  the SharePoint notification in the UMN student mailbox): (1) the 3D result shown as a 3D object,
+  as other papers do -> new Figure 6, a surface rendering (marching cubes, scanner coordinates) of
+  the median-macro-Dice held-out case, 2x2 panels A-D in the style of her example
+  (`scripts/make_jmir_3d_render_figure.py`, writes `results/figures_jmir_v12/F6_3d_render.{png,json}`;
+  the text reads the case and volumes from the JSON), plus a post hoc count: 2 of the 22 audited
+  studies showed a 3D rendering [rezaeijo, jacobson]; (2) how the 3D volume is built -> abstract
+  Methods sentence and a 4-step Methods paragraph; (3) how effective the 2D U-Net is -> 98.8%/95.1%
+  of inter-reader Dice in abstract, Discussion and Conclusions; (4) data of the problem -> GLOBOCAN
+  2022 numbers (1.5 million cases, 397,000 deaths) in abstract and Introduction, and the audit
+  result in the Introduction. Figures 1-3 are black and white (`JMIR_FIG_MONO=1
+  JMIR_FIG_OUT=results/figures_jmir_v12`; Figure 2 is redrawn, no longer a crop). Old Figures 6-7
+  are now 7-8. The compact module now names moved sentences by the start of their text, not by
+  position, so a revised sentence can no longer move the wrong one. `--compact` was re-added to
+  `build_manuscript.py` and `build_jmir_submission_pack.py` (both had been deleted from the working
+  tree and were restored from HEAD). Files: `...-{EN,ID}-JMIRrevision-221226-v12.docx`, pack
+  `JMIR_submission_221226-v12`. EN abstract 448/450 words (checker count), main text 7,324 words.
