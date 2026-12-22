@@ -139,6 +139,39 @@ MOVES = {
         "Aturan connected-component yan",
     ],
 }
+# v13 (English only): a second round that brings the main text from about 7,400 to about
+# 6,600 words. Kept apart so that the English and Indonesian v12 sets stay comparable.
+EXTRA = {
+    "en": [
+        "NCI-ISBI 2013 provides CG and ",
+        "Overlap between the external c",
+        "Of the NCI-ISBI 3 T examinatio",
+        "The overlap does not affect an",
+        "Because the mask transform is ",
+        "The experiment was gated: the ",
+        "For the final model, the harm ",
+        "In PROSTATEx, a connected-comp",
+        "Because that observation was p",
+        "Only the axial T2-weighted ser",
+        "The AUC of PSA density from th",
+        "The primary end point was also",
+        "Tests on the validation split ",
+        "Training, and inference on PRO",
+        "The 2.5D input did not improve",
+        "The PZ combined high precision",
+        "Post hoc, CG Dice was equivale",
+        "The experiment also exposed a ",
+        "All 40 NCI-ISBI masks from the",
+        "A physical-space resampling, t",
+        "All 204 reconstructions passed",
+        "Of the 1,440 studies, 155 dupl",
+        "None of these images was used ",
+        "Without the 154 of them in the",
+        "Augmentation and class weighti",
+        "We did not derive a corrected ",
+    ],
+    "id": [],
+}
 # sentence start -> text put before the final period of that sentence
 SUFFIX = {
     "en": {"Because Prostate158 provides n": " (Multimedia Appendix 3)", "Accuracy also depended on glan": " (Multimedia Appendix 3)"},
@@ -174,9 +207,9 @@ def walk(blocks):
             pi += 1
 
 
-def compact(blocks, lang: str):
+def compact(blocks, lang: str, extra: bool = True):
     """Return (shortened blocks, [(subsection title, [moved sentences])])."""
-    moves, suffix = MOVES[lang], SUFFIX[lang]
+    moves, suffix = MOVES[lang] + (EXTRA[lang] if extra else []), SUFFIX[lang]
     panchor, ptext = POINTER[lang]
     anchors = list(moves) + list(suffix) + [panchor]
     paras = [(i, title, sentences(blocks[i][1])) for i, _tag, title in walk(blocks)]

@@ -25,7 +25,7 @@ def test_compact_moves_whole_sentences_and_drops_an_emptied_subsection():
     old = (mc.MOVES["en"], mc.SUFFIX["en"], mc.POINTER["en"])
     mc.MOVES["en"], mc.SUFFIX["en"], mc.POINTER["en"] = ["Move two", "Only sentence"], {"Stay": " (X)"}, ("Keep one", "See appendix.")
     try:
-        C, moved = mc.compact(B, "en")
+        C, moved = mc.compact(B, "en", extra=False)
     finally:
         mc.MOVES["en"], mc.SUFFIX["en"], mc.POINTER["en"] = old
     assert ("p", "Keep one. Keep three. See appendix.") in C
@@ -39,7 +39,7 @@ def test_a_sentence_with_a_citation_is_refused():
     mc.MOVES["en"], mc.SUFFIX["en"], mc.POINTER["en"] = ["Cited"], {}, ("Keep", "See.")
     try:
         with pytest.raises(RuntimeError):
-            mc.compact(B, "en")
+            mc.compact(B, "en", extra=False)
     finally:
         mc.MOVES["en"], mc.SUFFIX["en"], mc.POINTER["en"] = old
 
@@ -52,6 +52,7 @@ def built():
     for lang in ("en", "id"):
         B = importlib.import_module(f"manuscript_content_{lang}_jmir").build(N)
         out[lang] = (B,) + mc.compact(B, lang)
+        out[lang + "_v12"] = (B,) + mc.compact(B, lang, extra=False)
     return out
 
 
@@ -66,8 +67,9 @@ def _words(blocks):
 
 
 def test_both_languages_move_the_same_sentences(built):
-    en = [s for _, ss in built["en"][2] for s in ss]
-    idn = [s for _, ss in built["id"][2] for s in ss]
+    # the v13 round (EXTRA) is English only, so compare the shared v12 set
+    en = [s for _, ss in built["en_v12"][2] for s in ss]
+    idn = [s for _, ss in built["id_v12"][2] for s in ss]
     assert len(en) == len(idn)
     digits = lambda s: sorted("".join(re.findall(r"\d", s)).replace("0", ""))  # noqa: E731
     # "The 2 ..." is "Kedua ..." in Indonesian: a number word, so 1 digit may differ.
@@ -78,8 +80,9 @@ def test_both_languages_move_the_same_sentences(built):
 
 def test_nothing_is_lost_and_every_exhibit_is_still_cited(built):
     for lang, (B, C, moved) in built.items():
+        lang = lang[:2]
         gone = sum(len(s.split()) for _, ss in moved for s in ss)
-        assert 1000 < gone < 1400
+        assert 1000 < gone < (2400 if lang == "en" else 1400)
         assert _words(B) - _words(C) <= gone          # only the moved words left (pointers add a few)
         assert [b for b in B if b[0] in ("tbl", "fig", "refs")] == [b for b in C if b[0] in ("tbl", "fig", "refs")]
         text = " ".join(v for k, v in C if k == "p")

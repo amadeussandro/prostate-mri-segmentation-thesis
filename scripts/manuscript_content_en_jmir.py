@@ -135,6 +135,11 @@ def build(N: dict) -> List[Tuple[str, object]]:
     import os as _os
     rd = _json.load(open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
                                        FIG_V12, "F6_3d_render.json"), encoding="utf8"))
+    eq = _json.load(open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                                       "results", "final_ensemble_reader2", "equivalence.json"),
+                         encoding="utf8"))
+    if eq["CG"]["equivalent"] or eq["PZ"]["equivalent"]:
+        raise RuntimeError("the reader-2 equivalence test is no longer inconclusive")
     lit_space = {k: v for k, v in lit["space"].items() if k != "not stated"}
     if not (lit["reasm_yes"] == 0 and lit["inv_yes"] == 0 and lit["geo_k"] == 0
             and list(lit_space) == ["resampled or preprocessed grid"] and lit_space[
@@ -806,9 +811,13 @@ def build(N: dict) -> List[Tuple[str, object]]:
         f"{gap('dice_CG_model_minus_interreader')} for the CG and by "
         f"{gap('dice_PZ_model_minus_interreader')} for the PZ, that is, "
         f"{gcg['ratio_of_means']*100:.1f}% and {gpz['ratio_of_means']*100:.1f}% of inter-reader "
-        f"agreement. Neither difference was significant. Equivalence was not tested, however, "
-        f"and with 19 cases the CIs do not exclude a shortfall of "
-        f"{d3(-gcg['ci95'][0])} for the CG or {d3(-gpz['ci95'][0])} for the PZ. For the "
+        f"agreement. Neither difference was significant. A post hoc equivalence test with the "
+        f"±{eq['margin']} margin used for the training configurations was inconclusive for "
+        f"both zones (90% CI {sg(eq['CG']['ci90'][0])} to {sg(eq['CG']['ci90'][1])} for the CG "
+        f"and {sg(eq['PZ']['ci90'][0])} to {sg(eq['PZ']['ci90'][1])} for the PZ; TOST "
+        f"{fp(eq['CG']['tost_p'])} and {fp(eq['PZ']['tost_p'])}): with 19 cases the data "
+        f"support equivalence only within ±{eq['CG']['smallest_margin']:.3f} and "
+        f"±{eq['PZ']['smallest_margin']:.3f}. For the "
         f"single-seed model, both shortfalls had been significant "
         f"({d3(-r21['dice_CG_model_minus_interreader']['mean_diff'])}, "
         f"{fp(r21['dice_CG_model_minus_interreader']['wilcoxon_p'])}; "
@@ -1223,7 +1232,8 @@ def build(N: dict) -> List[Tuple[str, object]]:
         f"{r2['dice_PZ_model_minus_interreader']['ratio_of_means']*100:.1f}% of inter-reader "
         f"Dice for the CG and PZ, with neither Dice nor boundary distance significantly "
         f"different from the values between readers. With 19 cases, this is an absence of a "
-        f"detected difference, not a demonstration of equivalence. Out of domain it kept CG "
+        f"detected difference, not a demonstration of equivalence, and a post hoc equivalence "
+        f"test was inconclusive. Out of domain it kept CG "
         f"Dice above 0.80 in both external cohorts, and its volumes ranked patients by PSA "
         f"density as well as reported volumes did (see below)."))
     add(("p",
@@ -1536,6 +1546,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
     return B
 
 
+import os as _os
 import manuscript_content_en as _en  # noqa: E402
 
 _KEEP = ["sung", "turkbey", "weinreb", "mcneal", "ronneberger", "isensee", "litjens_survey",
@@ -1590,4 +1601,11 @@ REFERENCES = {
     "picai_labels": "Diagnostic Image Analysis Group, Radboud University Medical Center. picai_labels: annotations and clinical information for the PI-CAI public training and development dataset. GitHub. URL: https://github.com/DIAGNijmegen/picai_labels [accessed 2026-11-12]",
     "repo": "Sandro BA. prostate-mri-segmentation-thesis. GitHub. URL: https://github.com/amadeussandro/prostate-mri-segmentation-thesis [accessed 2026-11-10] [[TO FILL: Zenodo DOI]]",
 }
+# Once the GitHub release is archived on Zenodo, build with JMIR_ZENODO_DOI=10.5281/zenodo.N
+# and the reference carries the DOI instead of the placeholder.
+if _os.environ.get("JMIR_ZENODO_DOI"):
+    REFERENCES["repo"] = (
+        "Sandro BA, Surbakti EE, Agustriawan D, Widjaja M. prostate-mri-segmentation-thesis "
+        "(code and results archive). Zenodo. 2026. [doi: "
+        + _os.environ["JMIR_ZENODO_DOI"].strip() + "]")
 assert set(_KEEP) <= set(REFERENCES), set(_KEEP) - set(REFERENCES)

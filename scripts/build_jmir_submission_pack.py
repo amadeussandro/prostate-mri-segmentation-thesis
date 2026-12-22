@@ -7,7 +7,7 @@ Writes to <journal-dir>/JMIR_submission_<tag>/:
                                                 plus the single-seed vs final-model section)
   Multimedia_Appendix_4_literature_audit.docx   audit of how published 2D studies report the
                                                 2D-to-3D step: protocol, search, screening, coding
-  Cover_letter.docx                            draft, with [[TO FILL]] markers
+  Cover_letter.docx                            dated the day it is built
   figures/Figure_N.png                          <=1200x1200 px, <=5 MB, as JMIR asks
 
 Usage:
@@ -56,10 +56,10 @@ def appendix_claim(out: str, picai: bool = False) -> None:
     d = _doc("Multimedia Appendix 1. Where the CLAIM 2024 topics are addressed")
     d.add_paragraph(
         "This table maps the topics of the Checklist for Artificial Intelligence in Medical "
-        "Imaging (CLAIM) 2024 to the sections of the manuscript. Item numbers and line numbers "
-        "must be transferred to the official CLAIM 2024 form (Radiology: Artificial Intelligence, "
-        "doi:10.1148/ryai.240300, Appendix) once the final page layout is fixed. "
-        "[[TO FILL: transfer to the official form, with page and line numbers]]")
+        "Imaging (CLAIM) 2024 (Radiology: Artificial Intelligence, doi:10.1148/ryai.240300) to "
+        "the sections of the manuscript. Locations are given by section, table, and figure "
+        "rather than by page and line, because the manuscript is typeset by the journal after "
+        "acceptance and page and line numbers would not survive typesetting.")
     rows = [
         ("Title and abstract", "Identification as an AI study; structured summary",
          "Title; Abstract (Background, Objective, Methods, Results, Conclusions)", "Yes"),
@@ -461,13 +461,14 @@ def appendix_supplementary(out: str, template: str, compact: bool = False) -> No
 
 
 def cover_letter(out: str, title: str, picai: bool = False) -> None:
+    from datetime import date as _date
     from manuscript_numbers_jmir import literature_audit
     lit = literature_audit()
     if lit["geo_k"] != 0 or lit["reasm_yes"] != 0:
         raise RuntimeError("the cover-letter sentence on the literature audit no longer holds")
     d = _doc("Cover letter")
     for para in [
-        "[[TO FILL: date]]",
+        _date.today().strftime("%d %B %Y").lstrip("0"),
         # v10 targets JMIR Formative Research (the supervisor's choice, confirmed 2026-11-13).
         "To the Editor, JMIR Formative Research" if picai else "To the Editor, JMIR AI",
         f"We submit the manuscript \"{title}\" for consideration as an original paper.",
@@ -480,7 +481,8 @@ def cover_letter(out: str, title: str, picai: bool = False) -> None:
         "damaging fault. Whether a fault was visible at all depended on how the dataset was "
         f"stored. In a protocol-driven audit of {lit['n']} published 2D and 2.5D prostate MRI "
         "segmentation studies, none described how slice outputs were reassembled or reported a "
-        "check of the reconstructed volume. "
+        "check of the reconstructed volume, and only 2 displayed a 3D result; we show the "
+        "verified reconstruction as a surface rendering in scanner coordinates. "
         "We also report a half-voxel origin inconsistency in a public challenge dataset, "
         "an inter-reader benchmark, seed replicates and a 2.5D variant under a rule fixed "
         "before they were run, and a confirmatory external test on NCI-ISBI 2013 with a "
@@ -506,9 +508,8 @@ def cover_letter(out: str, title: str, picai: bool = False) -> None:
          "menggunakan 2D U-Net dan Rekonstruksi 3D\" (2026) [[TO FILL: confirm year and status; "
          "repository link if public]]. ") +
         "The manuscript has not been published or submitted elsewhere, and no preprint has been "
-        "posted [[TO FILL: confirm]]. All data are public and de-identified. Generative AI "
-        "assistance is disclosed in the Acknowledgments [[TO FILL: confirm]].",
-        "Suggested reviewers: [[TO FILL: optional]].",
+        "posted. All data are public and de-identified. Generative AI assistance is disclosed "
+        "in the Acknowledgments.",
         "Sincerely,",
         "Eunike Endariahna Surbakti, MTI (corresponding author), on behalf of all authors",
         "Department of Informatics, Faculty of Engineering and Informatics, Universitas "

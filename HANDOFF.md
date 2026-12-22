@@ -942,3 +942,13 @@ before any PI-CAI file was downloaded; erratum 2026-11-12). Nothing is committed
   `build_manuscript.py` and `build_jmir_submission_pack.py` (both had been deleted from the working
   tree and were restored from HEAD). Files: `...-{EN,ID}-JMIRrevision-221226-v12.docx`, pack
   `JMIR_submission_221226-v12`. EN abstract 448/450 words (checker count), main text 7,324 words.
+- v13 (2026-12-22, English only; Sandro asked to stop updating the Indonesian version, which stays
+  at v12): post hoc TOST of the final model against reader 2 (`scripts/jmir_reader_equivalence.py`,
+  `results/final_ensemble_reader2/equivalence.json`; inconclusive, 90% CI supports equivalence only
+  within ±0.028 CG and ±0.076 PZ; the build refuses if it ever becomes conclusive); a second, English-only
+  compaction round (`EXTRA` in `manuscript_compact_jmir.py`, 26 more sentences, 79 in all) that takes
+  the main-text paragraphs from 6,812 to 6,194 words; cover letter dated at build time with no
+  placeholders; CLAIM appendix locates items by section (no page/line numbers, since JMIR typesets).
+  CITATION.cff and LICENSE (MIT, as the README states) added for the Zenodo release; once the DOI
+  exists, rebuild with `JMIR_ZENODO_DOI=10.5281/zenodo.N` and the reference carries it.
+  Files: `...-EN-JMIRrevision-221226-v13.docx`, pack `JMIR_submission_221226-v13`.

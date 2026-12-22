@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite them as below."
+title: "prostate-mri-segmentation-thesis: Segmentation of Anatomical Zones in Prostate MRI Using a 2D U-Net and Spatially Validated 3D Reconstruction"
+type: software
+license: MIT
+repository-code: "https://github.com/amadeussandro/prostate-mri-segmentation-thesis"
+authors:
+  - given-names: Benedict Amadeus
+    family-names: Sandro
+    affiliation: "Universitas Multimedia Nusantara"
+    orcid: "https://orcid.org/0009-0000-1459-9139"
+  - given-names: Eunike Endariahna
+    family-names: Surbakti
+    affiliation: "Universitas Multimedia Nusantara"
+    orcid: "https://orcid.org/0000-0002-8442-8615"
+  - given-names: David
+    family-names: Agustriawan
+    affiliation: "Universitas Multimedia Nusantara"
+    orcid: "https://orcid.org/0000-0003-1185-1145"
+  - given-names: Moeljono
+    family-names: Widjaja
+    affiliation: "Universitas Multimedia Nusantara"
+    orcid: "https://orcid.org/0000-0003-3002-7426"
+keywords:
+  - prostate MRI
+  - zonal segmentation
+  - U-Net
+  - 3D reconstruction
+  - PSA density
