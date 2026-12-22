@@ -168,7 +168,6 @@ EXTRA = {
         "None of these images was used ",
         "Without the 154 of them in the",
         "Augmentation and class weighti",
-        "We did not derive a corrected ",
     ],
     "id": [],
 }

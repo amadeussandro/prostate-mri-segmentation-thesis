@@ -954,3 +954,8 @@ before any PI-CAI file was downloaded; erratum 2026-11-12). Nothing is committed
   Files: `...-EN-JMIRrevision-221226-v13.docx`, pack `JMIR_submission_221226-v13`.
 - v13b (2026-12-22): the code reference cites the fixed GitHub release tag jmir-v13 instead of a
   Zenodo placeholder, so the manuscript has no [[TO FILL]] left; JMIR_ZENODO_DOI still overrides it.
+- v14 (2026-12-22, EN): exploratory leave-one-center-out volume correction on PI-CAI
+  (`scripts/jmir_picai_recalibration.py`, `results/picai_psad/recalibration.json`): one scale factor
+  fitted on 2 centers (1.19-1.28) brings sensitivity/specificity at 0.15 to +0.025/-0.010 of the
+  reported volume (CIs include 0), 172 vs 206 discordant; by center up to 7 points. Code reference
+  now cites release tag jmir-v14 (needs pushing). Files: `...-EN-JMIRrevision-221226-v14.docx`.

@@ -666,6 +666,15 @@ def build(N: dict) -> List[Tuple[str, object]]:
             f"reorientation and a voxel-wise Pearson r of at least {pc['dup_r']:.2f}. The geometry "
             f"check was applied to every reconstruction, and the round-trip test to every "
             f"nonempty Bosma22b mask on its own grid."))
+        add(("p",
+            f"After the primary analysis, and therefore exploratory, we asked whether a single "
+            f"correction would let the usual threshold transfer to the model's volumes. For each "
+            f"center, a scale factor, the median ratio of reported to model volume, was fitted "
+            f"on the other 2 centers and applied to that center's model volumes, so that no "
+            f"patient was classified with a factor fitted on their own center. Sensitivity and "
+            f"specificity at {pc['threshold']:.2f} ng/mL/mL were compared with those of the "
+            f"reported volume by a bootstrap stratified by outcome. A scale factor leaves the "
+            f"ranking, and so the AUC, unchanged."))
 
     add(("h3", "Audit of Published Reporting"))
     add(("p",
@@ -1178,6 +1187,25 @@ def build(N: dict) -> List[Tuple[str, object]]:
             f"volume only and {rc['model_neg_report_pos']} with the reported volume only. PSA "
             f"density from the Bosma22b volume had an AUC of {d3(bp['auc_a'])}, "
             f"{dci(bp)} above that from the reported volume."))
+        rk = _rcal()
+        ks = [v["k_fitted_on_other_centers"] for v in rk["by_center"].values()]
+        cm = rk["corrected_minus_report"]
+        add(("p",
+            f"In the exploratory correction, the factors fitted on 2 centers ranged from "
+            f"{min(ks):.2f} to {max(ks):.2f}. With the corrected volumes, "
+            f"{rk['model_corrected']['n_positive']} patients were positive, against "
+            f"{rk['report']['n_positive']} with the reported volume; sensitivity was "
+            f"{d3(rk['model_corrected']['sensitivity'])} and specificity "
+            f"{d3(rk['model_corrected']['specificity'])}, a difference from the reported volume "
+            f"of {sg(cm['sensitivity'])} (95% CI {sg(cm['sensitivity_ci95'][0])} to "
+            f"{sg(cm['sensitivity_ci95'][1])}) and {sg(cm['specificity'])} (95% CI "
+            f"{sg(cm['specificity_ci95'][0])} to {sg(cm['specificity_ci95'][1])}). The 2 "
+            f"volumes now classified {rk['discordant_with_report']['model_corrected']} patients "
+            f"differently, against {rk['discordant_with_report']['model']} before the correction. "
+            f"By center, the corrected sensitivity and specificity differed from those of the "
+            f"reported volume by up to "
+            f"{max(abs(v['model_corrected'][m] - v['report'][m]) for v in rk['by_center'].values() for m in ('sensitivity', 'specificity')) * 100:.0f} "
+            f"percentage points."))
 
         def prow(name, auc, lo_hi, diff, r):
             return [name, f"{d3(auc)} ({d3(lo_hi[0])}-{d3(lo_hi[1])})", diff,
@@ -1347,9 +1375,11 @@ def build(N: dict) -> List[Tuple[str, object]]:
             f"{(rc['report']['specificity'] - rc['model']['specificity']) * 100:.0f}. The "
             f"model's volume could therefore stand in for the reported volume when patients are "
             f"ranked by risk, but a threshold established with reported volumes should not be "
-            f"applied to it unchanged. We did not derive a corrected threshold or a volume "
-            f"correction, because neither was prespecified and one fitted on these data would "
-            f"need its own test. The reported volume is not a reference standard either: PSA "
+            f"applied to it unchanged. In an exploratory analysis, a single scale factor fitted "
+            f"on other centers brought sensitivity and specificity at the usual threshold back "
+            f"to within a few percentage points of those of the reported volume overall, though "
+            f"less closely at individual centers; such a correction would need its own "
+            f"prospective test before use. The reported volume is not a reference standard either: PSA "
             f"density from a second automatic segmentation was slightly better than PSA "
             f"density from the report, which suggests that the measurement in the report is "
             f"itself a source of error."))
@@ -1460,7 +1490,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
     add(("p",
         f"The analysis code, configuration files, {'the 3' if pc else 'both'} prespecifications, and the scripts that "
         "generate every number in this article are publicly available in the project "
-        "repository, archived as release jmir-v13 [@repo]. The frozen final model is identified there by the SHA-256 hashes "
+        "repository, archived as release jmir-v14 [@repo]. The frozen final model is identified there by the SHA-256 hashes "
         "of its 3 members' weights, together with the record of its selection. The 3 "
         "verification levels are also provided as a standalone script that "
         "depends only on NumPy and NiBabel (tools/verify_reconstruction.py), so that they can "
@@ -1549,6 +1579,14 @@ def build(N: dict) -> List[Tuple[str, object]]:
 import os as _os
 import manuscript_content_en as _en  # noqa: E402
 
+
+def _rcal() -> dict:
+    """Exploratory leave-one-center-out volume correction (jmir_picai_recalibration.py)."""
+    import json
+    with open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),
+                            "results", "picai_psad", "recalibration.json"), encoding="utf8") as f:
+        return json.load(f)
+
 _KEEP = ["sung", "turkbey", "weinreb", "mcneal", "ronneberger", "isensee", "litjens_survey",
          "bardis", "astono", "cheng", "claim", "tripod_ai", "adams_cbm", "adams_dib", "litjens",
          "clark", "cuocolo_ejr", "cuocolo_jmri", "taha", "maierhein", "bland", "nordstrom",
@@ -1600,7 +1638,7 @@ REFERENCES = {
     "picai_data": "Saha A, Twilt JJ, Bosma JS, van Ginneken B, Yakar D, Elschot M, et al. The PI-CAI challenge: public training and development dataset (version 2.0). Zenodo. 2022 Jun 10. [doi: 10.5281/zenodo.6624726]",
     "picai_labels": "Diagnostic Image Analysis Group, Radboud University Medical Center. picai_labels: annotations and clinical information for the PI-CAI public training and development dataset. GitHub. URL: https://github.com/DIAGNijmegen/picai_labels [accessed 2026-11-12]",
     # A fixed release tag, so the reference points at the code that produced this version.
-    "repo": "Sandro BA, Surbakti EE, Agustriawan D, Widjaja M. prostate-mri-segmentation-thesis, release jmir-v13. GitHub. 2026. URL: https://github.com/amadeussandro/prostate-mri-segmentation-thesis/releases/tag/jmir-v13 [accessed 2026-12-22]",
+    "repo": "Sandro BA, Surbakti EE, Agustriawan D, Widjaja M. prostate-mri-segmentation-thesis, release jmir-v14. GitHub. 2026. URL: https://github.com/amadeussandro/prostate-mri-segmentation-thesis/releases/tag/jmir-v14 [accessed 2026-12-22]",
 }
 # Once the GitHub release is archived on Zenodo, build with JMIR_ZENODO_DOI=10.5281/zenodo.N
 # and the reference carries the DOI instead of the placeholder.
