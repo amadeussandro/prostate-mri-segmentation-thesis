@@ -1505,7 +1505,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
     add(("p",
         f"The analysis code, configuration files, {'the 3' if pc else 'both'} prespecifications, and the scripts that "
         "generate every number in this article are publicly available in the project "
-        "repository, archived as release jmir-v16 [@repo]. The frozen final model is identified there by the SHA-256 hashes "
+        "repository and archived on Zenodo as release jmir-v16 [@repo]. The frozen final model is identified there by the SHA-256 hashes "
         "of its 3 members' weights, together with the record of its selection. The 3 "
         "verification levels are also provided as a standalone script that "
         "depends only on NumPy and NiBabel (tools/verify_reconstruction.py), so that they can "
@@ -1656,14 +1656,11 @@ REFERENCES = {
     "picai_lancet": "Saha A, Bosma JS, Twilt JJ, van Ginneken B, Bjartell A, Padhani AR, et al. Artificial intelligence and radiologists in prostate cancer detection on MRI (PI-CAI): an international, paired, non-inferiority, confirmatory study. Lancet Oncol 2024 Jul;25(7):879-887. [doi: 10.1016/S1470-2045(24)00220-1] [Medline: 38876123]",
     "picai_data": "Saha A, Twilt JJ, Bosma JS, van Ginneken B, Yakar D, Elschot M, et al. The PI-CAI challenge: public training and development dataset (version 2.0). Zenodo. 2022 Jun 10. [doi: 10.5281/zenodo.6624726]",
     "picai_labels": "Diagnostic Image Analysis Group, Radboud University Medical Center. picai_labels: annotations and clinical information for the PI-CAI public training and development dataset. GitHub. URL: https://github.com/DIAGNijmegen/picai_labels [accessed 2026-11-12]",
-    # A fixed release tag, so the reference points at the code that produced this version.
-    "repo": "Sandro BA, Surbakti EE, Agustriawan D, Widjaja M. prostate-mri-segmentation-thesis, release jmir-v16. GitHub. 2026. URL: https://github.com/amadeussandro/prostate-mri-segmentation-thesis/releases/tag/jmir-v16 [accessed 2026-12-22]",
+    # Release jmir-v16, archived on Zenodo; the version DOI points at exactly this code.
+    "repo": "Sandro BA, Surbakti EE, Agustriawan D, Widjaja M. prostate-mri-segmentation-thesis: segmentation of anatomical zones in prostate MRI using a 2D U-Net and spatially validated 3D reconstruction (version jmir-v16) [software]. Zenodo. 2026 Dec 22. [doi: 10.5281/zenodo.25522125]",
 }
-# Once the GitHub release is archived on Zenodo, build with JMIR_ZENODO_DOI=10.5281/zenodo.N
-# and the reference carries the DOI instead of the placeholder.
+# JMIR_ZENODO_DOI overrides the DOI, for a later archived release.
 if _os.environ.get("JMIR_ZENODO_DOI"):
-    REFERENCES["repo"] = (
-        "Sandro BA, Surbakti EE, Agustriawan D, Widjaja M. prostate-mri-segmentation-thesis "
-        "(code and results archive). Zenodo. 2026. [doi: "
-        + _os.environ["JMIR_ZENODO_DOI"].strip() + "]")
+    REFERENCES["repo"] = REFERENCES["repo"].replace(
+        "10.5281/zenodo.25522125", _os.environ["JMIR_ZENODO_DOI"].strip())
 assert set(_KEEP) <= set(REFERENCES), set(_KEEP) - set(REFERENCES)

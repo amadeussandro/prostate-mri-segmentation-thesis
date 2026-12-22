@@ -972,3 +972,8 @@ before any PI-CAI file was downloaded; erratum 2026-11-12). Nothing is committed
   Bland-Altman DOI; no sentence starts with a numeral; CLAIM locations follow the moved material and
   Figure 8; cover letter names the standalone verification script. Figures already meet JMIR's
   1200x1200 px cap. Code reference cites tag jmir-v16.
+
+## v16b (2026-12-22) — Zenodo DOI for the code
+- GitHub repo linked to Zenodo; GitHub Release jmir-v16 published, archived as version DOI 10.5281/zenodo.25522125.
+- Reference "repo" now cites the Zenodo DOI by default (JMIR_ZENODO_DOI overrides it); Code Availability says "archived on Zenodo as release jmir-v16".
+- Built JurnalJMIR-...-221226-v16b.docx, pack JMIR_submission_221226-v16b and its zip. Checker: only the expected AI-mention FAIL; tests 474 passed.
