@@ -965,3 +965,10 @@ before any PI-CAI file was downloaded; erratum 2026-11-12). Nothing is committed
   JMIR-family citations again; DICOM/NIfTI spelled out; inter-reader ceiling sentence in Comparison With
   Prior Work; CRediT adds Data curation, Investigation (BAS) and Project administration (EES). Code
   reference cites tag jmir-v15. Files: `...-EN-JMIRrevision-221226-v15.docx`, pack `JMIR_submission_221226-v15`.
+- v16 (2026-12-22, EN): answers an outside review. Principal Results now say the held-out split may
+  be optimistic and that the confirmatory tests sat on unseen data (NCI-ISBI 2013 rule, PI-CAI PSA
+  density); the audit is called an early indication, and the abstract says "open-access"; abstract
+  trimmed to 428 words for a buffer; Appendix 3 retitled "Methodological Detail and Secondary Results";
+  Bland-Altman DOI; no sentence starts with a numeral; CLAIM locations follow the moved material and
+  Figure 8; cover letter names the standalone verification script. Figures already meet JMIR's
+  1200x1200 px cap. Code reference cites tag jmir-v16.

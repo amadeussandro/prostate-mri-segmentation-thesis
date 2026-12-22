@@ -89,14 +89,16 @@ def appendix_claim(out: str, picai: bool = False) -> None:
         ("Methods: evaluation", "Metrics; statistical measures of significance and "
          "uncertainty; robustness; explainability; external testing",
          "Figure 3; Evaluation and Inter-Reader Benchmark; Statistical Analysis (Wilcoxon, Holm, TOST, "
-         "bootstrap CI); External Testing; Fault-Injection Experiment", "Yes (no explainability "
+         "bootstrap CI); External Testing; Fault-Injection Experiment; 3D Reconstruction and "
+         "Verification (surface rendering in scanner coordinates, Figure 6)", "Yes (no explainability "
          "method: the output is a segmentation shown directly)"),
         ("Results: data", "Flow of cases; demographic and clinical characteristics",
-         "Table 1; Data Sources (exclusions); overlap between cohorts", "Partly: patient "
+         "Table 1; Data Sources (exclusions); overlap between cohorts (Multimedia Appendix 3)", "Partly: patient "
          "demographics are not distributed with the public datasets"),
         ("Results: model performance", "Performance with uncertainty; comparison with "
-         "reference; failure analysis", "Tables 2-6; Figures 4-7; inter-reader comparison; "
-         "single-seed and final models side by side; gland-size analysis", "Yes"),
+         "reference; failure analysis", "Tables 2-6; Figures 4-8; inter-reader comparison and post hoc "
+         "equivalence test; single-seed and final models side by side; gland-size analysis "
+         "(Multimedia Appendix 3)", "Yes"),
         ("Discussion", "Limitations; implications for practice", "Limitations; Clinical "
          "Implications", "Yes"),
         ("Other information", "Registration; protocol; data and code availability; funding",
@@ -117,8 +119,8 @@ def appendix_claim(out: str, picai: bool = False) -> None:
                 "External Testing; Fault-Injection Experiment",
                 "External Testing; Fault-Injection Experiment; PSA Density on PI-CAI (paired AUC "
                 "difference, stratified bootstrap, noninferiority margin fixed in advance)"),
-            "Results: data": ("overlap between cohorts",
-                              "overlap between cohorts; PSA Density on PI-CAI (flow of patients, "
+            "Results: data": ("overlap between cohorts (Multimedia Appendix 3)",
+                              "overlap between cohorts (Multimedia Appendix 3); PSA Density on PI-CAI (flow of patients, "
                               "centers, duplicates)"),
             "Results: model performance": ("Tables 2-6", "Tables 2-7"),
             "Other information": ("Multimedia Appendix 2 (2 prespecifications with file hashes)",
@@ -497,7 +499,11 @@ def cover_letter(out: str, title: str, picai: bool = False) -> None:
          "under rules fixed in advance, and reports where it is not yet ready for clinical use. "
          "It also addresses reproducibility and verification of AI pipelines in medical "
          "imaging, and its recommendation applies to any study that derives 3D results from "
-         "slice-wise output." if picai else
+         "slice-wise output: the 3 verification levels are released as a standalone script "
+         "that depends only on NumPy and NiBabel, so other groups can apply them to their own "
+         "pipelines. Because our internal test split had been used during development, the "
+         "confirmatory tests were placed on data not seen in development (NCI-ISBI 2013 and "
+         "PI-CAI), each under a rule written down beforehand." if picai else
          "We believe the work fits the journal because it addresses reproducibility and "
          "verification of AI pipelines in medical imaging, and its recommendation applies to "
          "any study that derives 3D results from slice-wise output."),

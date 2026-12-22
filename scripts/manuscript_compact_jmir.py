@@ -183,7 +183,7 @@ POINTER = {
     "id": ("Bila suatu analisis pertama ka",
            "Rincian metodologis dan hasil sekunder yang tidak diperlukan untuk mengikuti temuan utama disajikan dalam Lampiran Multimedia 3."),
 }
-APPENDIX_TITLE = {"en": "Detail Moved From the Main Text",
+APPENDIX_TITLE = {"en": "Methodological Detail and Secondary Results",
                   "id": "Rincian yang Dipindahkan dari Naskah Utama"}
 
 
@@ -261,9 +261,9 @@ def compact(blocks, lang: str, extra: bool = True):
 
 def appendix_blocks(moved, lang: str = "en"):
     """The new section of Multimedia Appendix 3: the moved sentences, verbatim, by subsection."""
-    intro = {"en": "The sentences below stood in the main text of an earlier, longer version of "
-                   "the article. They were moved here unchanged to shorten the main text. They "
-                   "are grouped under the subsection they came from.",
+    intro = {"en": "This section gives methodological detail and secondary results that "
+                   "support, but are not needed to follow, the main findings. It is grouped by "
+                   "the section of the article to which each item belongs.",
              "id": "Kalimat-kalimat berikut semula berada di naskah utama pada versi artikel yang "
                    "lebih panjang. Kalimat tersebut dipindahkan ke sini tanpa perubahan untuk "
                    "memendekkan naskah utama, dan dikelompokkan menurut subbab asalnya."}[lang]

@@ -277,7 +277,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
                 f"clinically significant cancer (noninferiority margin {mgn} in area under the "
                 f"curve [AUC]).",
             "Results":
-                f"The correct pipeline restored all {mf['v0_n']} references exactly. Of "
+                f"Of "
                 f"{mf['n_damaged']:,} damaged reconstructions, the geometry check flagged "
                 f"{mf['damaged_caught_L1']:,} and the round-trip test "
                 f"{mf['damaged_caught_L2']:,}; together they flagged all, with no false flags. "
@@ -291,15 +291,14 @@ def build(N: dict) -> List[Tuple[str, object]]:
                 f"inter-reader Dice ({d3(r2['dice_CG_r1_vs_r2']['mean'])} and "
                 f"{d3(r2['dice_PZ_r1_vs_r2']['mean'])}). Externally, CG Dice was {d3(es['cg']['dice']['mean'])} on PROSTATEx "
                 f"and {d3(nc['primary']['cg_dice_none']['mean'])} on NCI-ISBI 2013, where a "
-                f"prespecified connected-component rule cut CG 95th-percentile Hausdorff "
+                f"prespecified connected-component rule cut 95th-percentile Hausdorff "
                 f"distance from {mm(nc1['primary']['cg_hd95_none']['mean'])} to "
                 f"{mm(nc1['secondary']['R1']['cg']['hd95_after']['mean'])} mm." + abs_r,
             "Conclusions":
                 "A header check and a voxel-level round-trip test detect different "
                 "reconstruction errors, and only their combination caught every damaging fault. "
-                "Whether a fault is visible depends on how the data were stored. Studies "
-                "deriving 3D results from 2D segmentation should report both checks; none of "
-                f"{lit['n']} audited prostate studies did." + abs_c,
+                "Studies deriving 3D results from 2D segmentation should report both checks; "
+                f"none of {lit['n']} audited open-access prostate studies did." + abs_c,
         }
         B[:] = [(k, (v[0], short[v[0]])) if k == "abs" and v[0] in short else (k, v) for k, v in B]
         n_abs = sum(len(t.split()) for t in short.values())
@@ -1265,7 +1264,12 @@ def build(N: dict) -> List[Tuple[str, object]]:
         f"detected difference, not a demonstration of equivalence, and a post hoc equivalence "
         f"test was inconclusive. Out of domain it kept CG "
         f"Dice above 0.80 in both external cohorts, and its volumes ranked patients by PSA "
-        f"density as well as reported volumes did (see below)."))
+        f"density as well as reported volumes did (see below). Because the held-out split had "
+        f"been used during development, its estimates may be optimistic, and the design "
+        f"placed its confirmatory tests on data not seen during development: the "
+        f"connected-component rule on NCI-ISBI 2013, written down before any inference there, "
+        f"and PSA density on PI-CAI, specified before any file was downloaded. The rule met "
+        f"its prespecified criterion, and PSA density from the model was noninferior."))
     add(("p",
         f"Training interventions "
         f"mattered less than the variation between "
@@ -1339,7 +1343,10 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "study can satisfy them while emitting a mirrored volume, because such a volume has a "
         "correct header, shape, spacing, and label set. In our audit, none of the "
         f"{lit['n']} published 2D or 2.5D prostate studies reported a check of its "
-        f"reconstruction, although {lit['n_depend']} reported results that depend on one. Work "
+        f"reconstruction, although {lit['n_depend']} reported results that depend on one. The "
+        f"audit is small, limited to open-access articles, and coded by 1 reviewer, so this "
+        f"count is an early indication of how rarely the step is reported, not an estimate of "
+        f"its prevalence. Work "
         "that adapts 2D and video models to "
         "3D medical data [@yamagishi] ends in the same reassembly step. We suggest that studies "
         "deriving 3D results from slice-wise output report both a header check and a "
@@ -1436,7 +1443,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
             f"biopsy, so some cancers may have been missed; this verification bias applies "
             f"equally to both PSA densities, but its effect on the AUCs themselves is unknown. "
             f"The reported volumes were measured in routine care by methods that are not "
-            f"recorded. {pdup['n_studies']} PI-CAI studies duplicate images of our external "
+            f"recorded. Of the PI-CAI studies, {pdup['n_studies']} duplicate images of our external "
             f"cohorts, so those cohorts are not independent of PI-CAI, although excluding the "
             f"duplicates did not change the result. The noninferiority margin was our own "
             f"choice, noninferiority of the AUC says nothing about calibration, and at 1 of the "
@@ -1498,7 +1505,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
     add(("p",
         f"The analysis code, configuration files, {'the 3' if pc else 'both'} prespecifications, and the scripts that "
         "generate every number in this article are publicly available in the project "
-        "repository, archived as release jmir-v15 [@repo]. The frozen final model is identified there by the SHA-256 hashes "
+        "repository, archived as release jmir-v16 [@repo]. The frozen final model is identified there by the SHA-256 hashes "
         "of its 3 members' weights, together with the record of its selection. The 3 "
         "verification levels are also provided as a standalone script that "
         "depends only on NumPy and NiBabel (tools/verify_reconstruction.py), so that they can "
@@ -1635,7 +1642,7 @@ REFERENCES = {
     "cuocolo_jmri": "Cuocolo R, Comelli A, Stefano A, Benfante V, Dahiya N, Stanzione A, et al. Deep learning whole-gland and zonal prostate segmentation on a public MRI dataset. J Magn Reson Imaging 2021 Aug;54(2):452-459. [doi: 10.1002/jmri.27585] [Medline: 33634932]",
     "taha": "Taha AA, Hanbury A. Metrics for evaluating 3D medical image segmentation: analysis, selection, and tool. BMC Med Imaging 2015 Aug 12;15:29. [doi: 10.1186/s12880-015-0068-x] [Medline: 26263899]",
     "maierhein": "Maier-Hein L, Reinke A, Godau P, Tizabi MD, Buettner F, Christodoulou E, et al. Metrics reloaded: recommendations for image analysis validation. Nat Methods 2024 Feb;21(2):195-212. [doi: 10.1038/s41592-023-02151-z] [Medline: 38347141]",
-    "bland": "Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. Lancet 1986 Feb 8;1(8476):307-310. [Medline: 2868172]",
+    "bland": "Bland JM, Altman DG. Statistical methods for assessing agreement between two methods of clinical measurement. Lancet 1986 Feb 8;1(8476):307-310. [doi: 10.1016/S0140-6736(86)90837-8] [Medline: 2868172]",
     "nordstrom": "Nordström T, Akre O, Aly M, Grönberg H, Eklund M. Prostate-specific antigen (PSA) density in the diagnostic algorithm of prostate cancer. Prostate Cancer Prostatic Dis 2018 Apr;21(1):57-63. [doi: 10.1038/s41391-017-0024-7] [Medline: 29259293]",
     "monai": "Cardoso MJ, Li W, Brown R, Ma N, Kerfoot E, Wang Y, et al. MONAI: an open-source framework for deep learning in healthcare. arXiv. Preprint posted online on November 4, 2022. [doi: 10.48550/arXiv.2211.02701]",
     "yamagishi": "Yamagishi Y, Hanaoka S, Kikuchi T, Nakao T, Nakamura Y, Nomura Y, et al. Using Segment Anything Model 2 for zero-shot 3D segmentation of abdominal organs in computed tomography scans to adapt video tracking capabilities for 3D medical imaging: algorithm development and validation. JMIR AI 2025 Apr 29;4:e72109. [doi: 10.2196/72109] [Medline: 40611505]",
@@ -1650,7 +1657,7 @@ REFERENCES = {
     "picai_data": "Saha A, Twilt JJ, Bosma JS, van Ginneken B, Yakar D, Elschot M, et al. The PI-CAI challenge: public training and development dataset (version 2.0). Zenodo. 2022 Jun 10. [doi: 10.5281/zenodo.6624726]",
     "picai_labels": "Diagnostic Image Analysis Group, Radboud University Medical Center. picai_labels: annotations and clinical information for the PI-CAI public training and development dataset. GitHub. URL: https://github.com/DIAGNijmegen/picai_labels [accessed 2026-11-12]",
     # A fixed release tag, so the reference points at the code that produced this version.
-    "repo": "Sandro BA, Surbakti EE, Agustriawan D, Widjaja M. prostate-mri-segmentation-thesis, release jmir-v15. GitHub. 2026. URL: https://github.com/amadeussandro/prostate-mri-segmentation-thesis/releases/tag/jmir-v15 [accessed 2026-12-22]",
+    "repo": "Sandro BA, Surbakti EE, Agustriawan D, Widjaja M. prostate-mri-segmentation-thesis, release jmir-v16. GitHub. 2026. URL: https://github.com/amadeussandro/prostate-mri-segmentation-thesis/releases/tag/jmir-v16 [accessed 2026-12-22]",
 }
 # Once the GitHub release is archived on Zenodo, build with JMIR_ZENODO_DOI=10.5281/zenodo.N
 # and the reference carries the DOI instead of the placeholder.
