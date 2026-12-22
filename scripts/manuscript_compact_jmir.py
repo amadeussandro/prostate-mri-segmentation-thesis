@@ -156,7 +156,6 @@ EXTRA = {
         "The AUC of PSA density from th",
         "The primary end point was also",
         "Tests on the validation split ",
-        "Training, and inference on PRO",
         "The 2.5D input did not improve",
         "The PZ combined high precision",
         "Post hoc, CG Dice was equivale",

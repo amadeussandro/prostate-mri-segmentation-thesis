@@ -959,3 +959,9 @@ before any PI-CAI file was downloaded; erratum 2026-11-12). Nothing is committed
   fitted on 2 centers (1.19-1.28) brings sensitivity/specificity at 0.15 to +0.025/-0.010 of the
   reported volume (CIs include 0), 172 vs 206 discordant; by center up to 7 points. Code reference
   now cites release tag jmir-v14 (needs pushing). Files: `...-EN-JMIRrevision-221226-v14.docx`.
+- v15 (2026-12-22, EN): audit fixes. GPU sentence back in Statistical Analysis (compaction had left
+  "All other analyses" dangling); external CG Dice in the abstract; [19] now Yu et al 2022 (external
+  validation review) instead of the liver meta-analysis; JMIR AI gray-zone study (Han 2026) cited, so 5
+  JMIR-family citations again; DICOM/NIfTI spelled out; inter-reader ceiling sentence in Comparison With
+  Prior Work; CRediT adds Data curation, Investigation (BAS) and Project administration (EES). Code
+  reference cites tag jmir-v15. Files: `...-EN-JMIRrevision-221226-v15.docx`, pack `JMIR_submission_221226-v15`.

@@ -282,19 +282,18 @@ def build(N: dict) -> List[Tuple[str, object]]:
                 f"{mf['damaged_caught_L1']:,} and the round-trip test "
                 f"{mf['damaged_caught_L2']:,}; together they flagged all, with no false flags. "
                 f"Missing reorientation was harmless in one cohort but reduced CG Dice to "
-                f"{d3(nci['V1_no_reorientation']['dice_CG'])} in another. On the held-out set, "
-                f"Dice was {d3(cg['dice']['mean'])} (95% CI {d3(cg['dice']['ci_low'])}-"
+                f"{d3(nci['V1_no_reorientation']['dice_CG'])} in another. Held-out Dice was "
+                f"{d3(cg['dice']['mean'])} (95% CI {d3(cg['dice']['ci_low'])}-"
                 f"{d3(cg['dice']['ci_high'])}) for the CG and {d3(pz['dice']['mean'])} "
-                f"({d3(pz['dice']['ci_low'])}-{d3(pz['dice']['ci_high'])}) for the PZ, against "
-                f"inter-reader Dice of {d3(r2['dice_CG_r1_vs_r2']['mean'])} and "
-                f"{d3(r2['dice_PZ_r1_vs_r2']['mean'])}, that is, "
+                f"({d3(pz['dice']['ci_low'])}-{d3(pz['dice']['ci_high'])}) for the PZ, "
                 f"{r2['dice_CG_model_minus_interreader']['ratio_of_means']*100:.1f}% and "
-                f"{r2['dice_PZ_model_minus_interreader']['ratio_of_means']*100:.1f}% of expert "
-                f"agreement. On NCI-ISBI 2013, a "
-                f"prespecified connected-component rule reduced CG 95th-percentile Hausdorff "
+                f"{r2['dice_PZ_model_minus_interreader']['ratio_of_means']*100:.1f}% of "
+                f"inter-reader Dice ({d3(r2['dice_CG_r1_vs_r2']['mean'])} and "
+                f"{d3(r2['dice_PZ_r1_vs_r2']['mean'])}). Externally, CG Dice was {d3(es['cg']['dice']['mean'])} on PROSTATEx "
+                f"and {d3(nc['primary']['cg_dice_none']['mean'])} on NCI-ISBI 2013, where a "
+                f"prespecified connected-component rule cut CG 95th-percentile Hausdorff "
                 f"distance from {mm(nc1['primary']['cg_hd95_none']['mean'])} to "
-                f"{mm(nc1['secondary']['R1']['cg']['hd95_after']['mean'])} mm "
-                f"({fp(nc1['secondary']['R1']['cg']['hd95']['wilcoxon_p'])})." + abs_r,
+                f"{mm(nc1['secondary']['R1']['cg']['hd95_after']['mean'])} mm." + abs_r,
             "Conclusions":
                 "A header check and a voxel-level round-trip test detect different "
                 "reconstruction errors, and only their combination caught every damaging fault. "
@@ -317,7 +316,9 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "organizes interpretation around the zonal anatomy of the gland [@turkbey,weinreb]. The "
         "PZ and the CG, which comprises the transition and central zones [@mcneal], differ in "
         "appearance and in the significance of tumors arising in them, and zone volumes feed "
-        "quantities such as prostate-specific antigen (PSA) density [@nordstrom]. Zonal "
+        "quantities such as prostate-specific antigen (PSA) density [@nordstrom], which matters "
+        "most where PSA alone is inconclusive, the gray zone that imaging models now also "
+        "target [@han_gray]. Zonal "
         "segmentation is therefore an input to clinical measurement, not an end in itself."))
     add(("p",
         "Deep learning is the standard approach to this task [@ronneberger,isensee,litjens_survey]. "
@@ -332,7 +333,8 @@ def build(N: dict) -> List[Tuple[str, object]]:
     add(("p",
         "Errors in that chain are known to occur and to go unnoticed. Left-right flips are "
         "common enough in public MRI data that a dedicated consistency check has been proposed "
-        "[@glen], and conversion between DICOM and NIfTI is a documented source of orientation "
+        "[@glen], and conversion between the Digital Imaging and Communications in Medicine (DICOM) and "
+        "Neuroimaging Informatics Technology Initiative (NIfTI) formats is a documented source of orientation "
         "and position errors [@li_dcm2niix]. Such errors are difficult to see because they do "
         "not corrupt the file. A mirrored volume with a correct header is a valid NIfTI image, "
         "and a correct voxel array written with a default affine still returns a volume in "
@@ -350,7 +352,7 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "validation data only, including seed replicates and a 2.5D variant, and to benchmark it "
         "against a second expert reader and "
         "on 2 external cohorts, since imaging models tend to perform worse on independent "
-        "external data than internal validation suggests [@feng_mvi]. The second, which we "
+        "external data than internal validation suggests [@yu_extval]. The second, which we "
         "regard as the more transferable "
         "contribution, was to reconstruct its output in the original voxel space with explicit "
         "verification and to measure, by injecting known faults into reference segmentations "
@@ -1300,7 +1302,13 @@ def build(N: dict) -> List[Tuple[str, object]]:
         "residual U-Net that reported Dice of approximately 0.877 for the CG and 0.754 for the "
         f"PZ on the same split [@adams_cbm]; the final model reached "
         f"{cg['dice']['mean']/0.877*100:.1f}% and "
-        f"{pz['dice']['mean']/0.754*100:.1f}% of those values. The larger shortfall for the PZ "
+        f"{pz['dice']['mean']/0.754*100:.1f}% of those values. Those values are themselves at "
+        f"the level of agreement between the 2 readers on the same cases "
+        f"({d3(r2['dice_CG_r1_vs_r2']['mean'])} and {d3(r2['dice_PZ_r1_vs_r2']['mean'])}), so "
+        f"the room for improvement on this split is about "
+        f"{r2['dice_CG_r1_vs_r2']['mean'] - cg['dice']['mean']:.2f} Dice for the CG and "
+        f"{r2['dice_PZ_r1_vs_r2']['mean'] - pz['dice']['mean']:.2f} for the PZ, and it is "
+        f"bounded by expert disagreement as well as by the architecture. The larger shortfall for the PZ "
         "is what the architecture predicts, since the PZ boundary runs obliquely to the axial "
         "plane, where a 2D network has no context. Supplying that context as 2.5D input did not "
         "help here, whereas earlier work on prostate MRI reported modest gains from 3 input "
@@ -1490,16 +1498,17 @@ def build(N: dict) -> List[Tuple[str, object]]:
     add(("p",
         f"The analysis code, configuration files, {'the 3' if pc else 'both'} prespecifications, and the scripts that "
         "generate every number in this article are publicly available in the project "
-        "repository, archived as release jmir-v14 [@repo]. The frozen final model is identified there by the SHA-256 hashes "
+        "repository, archived as release jmir-v15 [@repo]. The frozen final model is identified there by the SHA-256 hashes "
         "of its 3 members' weights, together with the record of its selection. The 3 "
         "verification levels are also provided as a standalone script that "
         "depends only on NumPy and NiBabel (tools/verify_reconstruction.py), so that they can "
         "be applied to other pipelines."))
     add(("h2", "Authors' Contributions"))
     add(("p",
-        "Conceptualization: BAS, EES. Methodology: BAS. Software: BAS. Formal analysis: BAS. "
+        "Conceptualization: BAS, EES. Data curation: BAS. Formal analysis: BAS. Investigation: "
+        "BAS. Methodology: BAS. Project administration: EES. Software: BAS. Supervision: EES. "
         "Validation: BAS. Visualization: BAS. Writing - original draft: BAS. Writing - review "
-        "and editing: EES, DA, MW, BAS. Supervision: EES."))
+        "and editing: EES, DA, MW, BAS."))
     add(("h2", "Conflicts of Interest"))
     add(("p", "None declared."))
     add(("h2", "Multimedia Appendix 1"))
@@ -1526,7 +1535,8 @@ def build(N: dict) -> List[Tuple[str, object]]:
     add(("refs", REFERENCES))
     add(("h2", "Abbreviations"))
     abbr = [("2D", "two-dimensional"), ("3D", "three-dimensional"),
-            ("CG", "central gland"), ("CLAIM", "Checklist for Artificial Intelligence in Medical "
+            ("CG", "central gland"), ("DICOM", "Digital Imaging and Communications in Medicine"),
+            ("NIfTI", "Neuroimaging Informatics Technology Initiative"), ("CLAIM", "Checklist for Artificial Intelligence in Medical "
                                              "Imaging"),
             ("HD95", "95th-percentile Hausdorff distance"),
             ("LAS/LPS/RAS", "orientation conventions naming the directions of the first 3 array "
@@ -1600,6 +1610,8 @@ REFERENCES = {
     "zhang25d": "Zhang Y, Liao Q, Ding L, Zhang J. Bridging 2D and 3D segmentation networks for computation-efficient volumetric medical image segmentation: an empirical study of 2.5D solutions. Comput Med Imaging Graph 2022 Jul;99:102088. [doi: 10.1016/j.compmedimag.2022.102088] [Medline: 35780703]",
     "hung_catnet": "Hung ALY, Zheng H, Miao Q, Raman SS, Terzopoulos D, Sung K. CAT-Net: a cross-slice attention transformer model for prostate zonal segmentation in MRI. IEEE Trans Med Imaging 2023 Jan;42(1):291-303. [doi: 10.1109/TMI.2022.3211764] [Medline: 36194719]",
     "cabello": "Cabello JB, Ruiz Garcia V, Torralba M, Maldonado Fernandez M, Ubeda M, Ansuategui E, et al. Critical appraisal tools for evaluating artificial intelligence in clinical studies: scoping review. J Med Internet Res 2025 Dec;27:e77110. [doi: 10.2196/77110] [Medline: 41359958]",
+    "han_gray": "Han J, Qiu Y, Liu H, Wen J. Biparametric magnetic resonance imaging–based deep learning for detecting clinically significant prostate cancer in patients with a gray-zone level of prostate-specific antigen: retrospective 2-center study. JMIR AI 2026 Dec;5:e95669. [doi: 10.2196/95669]",
+    "yu_extval": "Yu AC, Mohajer B, Eng J. External validation of deep learning algorithms for radiologic diagnosis: a systematic review. Radiol Artif Intell 2022 May;4(3):e210064. [doi: 10.1148/ryai.210064] [Medline: 35652114]",
     "feng_mvi": "Feng W, Qu B, Han S. Accuracy of medical image–based deep learning for detecting microvascular invasion in hepatocellular carcinoma: systematic review and meta-analysis. J Med Internet Res 2026 Mar;28:e82000. [doi: 10.2196/82000] [Medline: 41814977]",
     "akesson": "Åkesson J, Töger J, Heiberg E. Random effects during training: implications for deep learning-based medical image segmentation. Comput Biol Med 2024 Sep;180:108944. [doi: 10.1016/j.compbiomed.2024.108944] [Medline: 39096609]",
     "nikolov": "Nikolov S, Blackwell S, Zverovitch A, Mendes R, Livne M, De Fauw J, et al. Clinically applicable segmentation of head and neck anatomy for radiotherapy: deep learning algorithm development and validation study. J Med Internet Res 2021 Jul;23(7):e26151. [doi: 10.2196/26151] [Medline: 34255661]",
@@ -1638,7 +1650,7 @@ REFERENCES = {
     "picai_data": "Saha A, Twilt JJ, Bosma JS, van Ginneken B, Yakar D, Elschot M, et al. The PI-CAI challenge: public training and development dataset (version 2.0). Zenodo. 2022 Jun 10. [doi: 10.5281/zenodo.6624726]",
     "picai_labels": "Diagnostic Image Analysis Group, Radboud University Medical Center. picai_labels: annotations and clinical information for the PI-CAI public training and development dataset. GitHub. URL: https://github.com/DIAGNijmegen/picai_labels [accessed 2026-11-12]",
     # A fixed release tag, so the reference points at the code that produced this version.
-    "repo": "Sandro BA, Surbakti EE, Agustriawan D, Widjaja M. prostate-mri-segmentation-thesis, release jmir-v14. GitHub. 2026. URL: https://github.com/amadeussandro/prostate-mri-segmentation-thesis/releases/tag/jmir-v14 [accessed 2026-12-22]",
+    "repo": "Sandro BA, Surbakti EE, Agustriawan D, Widjaja M. prostate-mri-segmentation-thesis, release jmir-v15. GitHub. 2026. URL: https://github.com/amadeussandro/prostate-mri-segmentation-thesis/releases/tag/jmir-v15 [accessed 2026-12-22]",
 }
 # Once the GitHub release is archived on Zenodo, build with JMIR_ZENODO_DOI=10.5281/zenodo.N
 # and the reference carries the DOI instead of the placeholder.
